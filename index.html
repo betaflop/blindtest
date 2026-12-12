@@ -2,575 +2,813 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Blind Test Buzzer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3b1a8c">
+<title>BuzzBeat – le blind test qui buzze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1020;--card:#1b1d3a;--card2:#262a55;--txt:#f4f5ff;--mut:#9aa0c8;--acc:#7c5cff;--ok:#22c55e;--ko:#ef4444;--warn:#f59e0b;--pink:#ff4fa3}
+:root,body[data-theme=neon]{--bg1:#7b3ff2;--bg2:#2a1080;--acc:#ffd23f;--acc-d:#c99a00;--acc-ink:#3b2a00;--tag:#1d1250;--pod:#4a1fa8;--ink:#1b1033;--mut:#7a7399}
+body[data-theme=halloween]{--bg1:#35467a;--bg2:#0d1024;--acc:#ff8a1f;--acc-d:#b85a00;--acc-ink:#2a1300;--tag:#0f1530;--pod:#3a2a6b}
+body[data-theme=noel]{--bg1:#1f8a57;--bg2:#08301f;--acc:#ff4d5a;--acc-d:#b3202c;--acc-ink:#fff;--tag:#0b2a1b;--pod:#b3202c}
+body[data-theme=ocean]{--bg1:#16b6e8;--bg2:#06397a;--acc:#ffd23f;--acc-d:#c99a00;--acc-ink:#3b2a00;--tag:#062b5c;--pod:#0b5fb3}
+body[data-theme=disco]{--bg1:#d63bea;--bg2:#3d1a8f;--acc:#22d3ee;--acc-d:#0e8ea3;--acc-ink:#04303a;--tag:#2a0f66;--pod:#8a2be2}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
-body{background:radial-gradient(1100px 650px at 15% -10%,#2b2477 0,transparent 60%),radial-gradient(900px 600px at 100% 110%,#5a1b57 0,transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+html{min-height:100%}
+body{min-height:100vh;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:radial-gradient(1300px 900px at 15% 0%,var(--bg1),var(--bg2)) fixed;overflow-x:hidden}
 .hidden{display:none!important}
-button{font:inherit;color:inherit;cursor:pointer;border:0}
-input,select{font:inherit;color:var(--txt);background:#12142b;border:2px solid #343868;border-radius:12px;padding:12px 14px;width:100%;outline:none}
-input:focus,select:focus{border-color:var(--acc)}
-.btn{background:var(--acc);padding:12px 20px;border-radius:14px;font-weight:700;transition:transform .08s,filter .15s}
-.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}
-.btn.ok{background:var(--ok)}.btn.ko{background:var(--ko)}.btn.ghost{background:var(--card2)}.btn.warn{background:var(--warn);color:#241a00}
-.btn.sm{padding:7px 12px;border-radius:10px;font-size:14px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.muted{color:var(--mut)}
-h1{font-size:clamp(34px,7vw,64px);font-weight:900;letter-spacing:-1px}
-.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-/* HOME */
-#home{min-height:100vh;gap:28px;padding:24px}
-.homeBtns{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-.homeBtns .btn{font-size:22px;padding:22px 34px;border-radius:20px}
-/* STUDENT */
-#student{min-height:100vh;padding:20px;max-width:520px;margin:0 auto}
-.joinCard{margin-top:12vh;background:var(--card);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px}
-#sPlay{display:flex;flex-direction:column;min-height:calc(100vh - 40px);gap:14px}
-.sTop{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:16px;padding:12px 16px;font-weight:700}
-#sMsg{text-align:center;font-size:22px;font-weight:800;min-height:64px;display:flex;align-items:center;justify-content:center}
-#buzzWrap{flex:1;display:flex;align-items:center;justify-content:center}
-#buzz{width:min(78vw,52vh);height:min(78vw,52vh);border-radius:50%;font-size:clamp(34px,10vw,64px);font-weight:900;letter-spacing:2px;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a8a,#e11d48 60%,#9f1239);box-shadow:0 14px 0 #6b0f2a,0 24px 50px rgba(225,29,72,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s,box-shadow .06s}
-#buzz.pressed{transform:translateY(10px);box-shadow:0 4px 0 #6b0f2a,0 8px 20px rgba(225,29,72,.4)}
-#buzz:disabled{background:radial-gradient(circle at 35% 30%,#6b7090,#3b3f66 60%,#2a2d4f);box-shadow:0 14px 0 #1c1e38;opacity:.8;cursor:not-allowed}
-#sSub{text-align:center;color:var(--mut);min-height:24px}
-#sStatus{text-align:center;font-size:13px;color:var(--mut)}
-/* HOST */
-#host{min-height:100vh}
-.hbar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(15,16,32,.7);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.hbar .grow{flex:1}
-.tab{background:transparent;padding:10px 18px;border-radius:12px;font-weight:700;color:var(--mut)}
-.tab.on{background:var(--card2);color:var(--txt)}
-.chip{background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--warn);margin-right:6px}
-.dot.on{background:var(--ok)}
-.warnbar{background:var(--warn);color:#241a00;padding:10px 20px;font-weight:600}
-.wrap{padding:20px;max-width:1300px;margin:0 auto}
-.card{background:var(--card);border-radius:20px;padding:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid #d9d3ee;border-radius:12px;padding:13px 14px;width:100%;outline:none}
+input:focus,select:focus{border-color:#7b3ff2}
+input::placeholder{color:#a9a2c8}
+.view{position:relative;z-index:1;min-height:100vh}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.32}
+#fx span{position:absolute;animation-timing-function:linear;animation-iteration-count:infinite}
+#fx .up{bottom:-70px;animation-name:up}#fx .down{top:-70px;animation-name:down}
+@keyframes up{to{transform:translateY(-125vh) rotate(40deg)}}
+@keyframes down{to{transform:translateY(125vh) rotate(-30deg)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1033;color:#fff;padding:14px 22px;border-radius:14px;font-weight:700;z-index:120;box-shadow:0 6px 0 rgba(0,0,0,.3);max-width:90vw;text-align:center;animation:pop .25s}
+/* boutons / cartes */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;border-radius:12px;padding:14px 24px;background:var(--acc);color:var(--acc-ink);box-shadow:0 5px 0 var(--acc-d);transition:transform .06s,box-shadow .06s,filter .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--acc-d)}
+.btn.white{background:#fff;color:var(--ink);box-shadow:0 5px 0 #bdb6d8}
+.btn.green{background:#26b24b;color:#fff;box-shadow:0 5px 0 #17802f}
+.btn.red{background:#e21b3c;color:#fff;box-shadow:0 5px 0 #a4122b}
+.btn.blue{background:#1368ce;color:#fff;box-shadow:0 5px 0 #0b4a96}
+.btn.dark{background:rgba(0,0,0,.32);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.btn.sm.white{box-shadow:0 3px 0 #bdb6d8}.btn.sm.green{box-shadow:0 3px 0 #17802f}.btn.sm.red{box-shadow:0 3px 0 #a4122b}
+.btn.big{font-size:20px;padding:17px 28px}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+.card{background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.18);padding:18px}
+.mut{color:var(--mut)}
+.grow{flex:1}
 .row{display:flex;gap:10px;align-items:center}
+.logo{display:inline-flex;align-items:center;gap:.18em;font-weight:900;font-size:clamp(34px,6vw,62px);letter-spacing:-.04em;line-height:1;text-shadow:0 5px 0 rgba(0,0,0,.28)}
+.logo b{color:var(--acc)}
+.logo .ic{display:inline-grid;place-items:center;width:1.05em;height:1.05em;border-radius:.3em;background:var(--acc);color:var(--acc-ink);font-size:.8em;transform:rotate(-8deg);text-shadow:none;margin-right:.12em;box-shadow:0 .08em 0 var(--acc-d)}
+.logo.sm{font-size:28px}
+svg.av{width:100%;height:100%;display:block;overflow:visible}
+/* accueil */
+#vHome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
+.pinCard{width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.pinCard input{text-align:center;font-size:26px;letter-spacing:6px;text-transform:uppercase}
+.linkbtn{color:#fff;font-weight:800;text-decoration:underline;opacity:.9;padding:8px}
+/* connexion */
+#vAuth,#vJoin{display:flex;align-items:center;justify-content:center;padding:20px}
+.authWrap,.joinWrap{width:min(440px,100%);display:flex;flex-direction:column;gap:18px;align-items:center}
+.acard,.jcard{width:100%;display:flex;flex-direction:column;gap:12px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;background:#efeafc;border-radius:12px;padding:4px}
+.atabs button{padding:10px;border-radius:9px;font-weight:800;color:var(--mut)}
+.atabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.or{text-align:center;color:var(--mut);font-weight:700}
+.note{font-size:13px;color:var(--mut);text-align:center}
+#aMsg,#jErr{font-weight:700;color:#d11a3a;text-align:center;min-height:20px}
+#aMsg.ok{color:#1a8a3a}
+/* navigation prof */
+.nav{display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:rgba(20,8,60,.35);backdrop-filter:blur(10px)}
+.nav input{width:min(280px,100%);padding:9px 12px;border-radius:10px}
+.chip{background:rgba(0,0,0,.3);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:#ffb02e}.chip .dot.on{background:#3ddc84}
+/* bibliothèque */
+.libwrap{max-width:1250px;margin:0 auto;padding:24px 20px 60px}
+.libwrap h2{font-size:clamp(26px,4vw,38px);font-weight:900;margin-bottom:6px;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.4);border-radius:16px;padding:12px 16px;margin:14px 0;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:20px}
+.plc{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;transition:transform .12s}
+.plc:hover{transform:translateY(-4px)}
+.plc-cover{height:120px;display:grid;place-items:center;font-size:56px;position:relative}
+.plc-cover i{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.35);color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px}
+.plc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.plc-body b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plc-body small{color:var(--mut);font-weight:700}
+.plc-act{display:flex;gap:6px;margin-top:6px}
+.plc-act .btn{flex:1}
+.plc-act .ib{width:38px;height:38px;border-radius:10px;background:#efeafc;font-size:16px;flex:none}
+.plc-act .ib:hover{background:#e0d6ff}
+.plnew{border:4px dashed rgba(255,255,255,.55);border-radius:18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:19px;background:rgba(255,255,255,.08)}
+.plnew:hover{background:rgba(255,255,255,.18)}.plnew span{font-size:48px;line-height:1}
+.empty{text-align:center;padding:30px;font-weight:700;opacity:.9}
+/* éditeur */
+.ewrap{max-width:1250px;margin:0 auto;padding:20px}
+.ehead{display:flex;gap:18px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.ecover{width:110px;height:110px;border-radius:20px;display:grid;place-items:center;font-size:56px;flex:none}
+.egrow{flex:1;min-width:260px;display:flex;flex-direction:column;gap:10px}
+.egrow input{font-size:20px}
+.emojis,.grads{display:flex;gap:6px;flex-wrap:wrap}
+.emojis button{width:38px;height:38px;border-radius:10px;background:#efeafc;font-size:20px}
+.emojis button.on,.grads button.on{outline:3px solid #7b3ff2}
+.grads button{width:38px;height:28px;border-radius:8px}
+.ecols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.ecols{grid-template-columns:1fr}}
+.ecols h3{margin-bottom:12px}
 .search{display:flex;gap:10px;margin-bottom:14px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:900px){.cols{grid-template-columns:1fr}}
-.item{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--card2);margin-bottom:8px}
-.item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#12142b;flex:none}
+.item{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;background:#f4f0ff;margin-bottom:8px}
+.item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#ddd;flex:none}
 .item .t{flex:1;min-width:0}
 .item .t b,.item .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .num{width:24px;text-align:center;color:var(--mut);font-weight:800}
+.item .num{width:24px;text-align:center;color:var(--mut);font-weight:900}
 .acts{display:flex;gap:6px;flex:none}
-h3{margin-bottom:12px}
-/* GAME */
-.game{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px;align-items:start}
-@media(max-width:980px){.game{grid-template-columns:1fr}}
-.stage{background:var(--card);border-radius:28px;min-height:62vh;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
-.big{font-size:clamp(44px,10vw,130px);font-weight:900;line-height:1.05;word-break:break-word}
-.med{font-size:clamp(22px,3.4vw,40px);font-weight:800}
-.codeBig{font-size:clamp(40px,8vw,90px);font-weight:900;letter-spacing:10px;color:var(--pink)}
-#qr{background:#fff;padding:10px;border-radius:14px;line-height:0}
-.url{font-size:14px;color:var(--mut);word-break:break-all;max-width:520px}
+/* salon + jeu (prof) */
+.htop{display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+.htools{display:flex;gap:8px;margin-left:auto}
+.htools .btn{padding:10px 14px}
+.lobby{display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 20px 120px;min-height:calc(100vh - 80px)}
+.joinPanel{display:flex;align-items:stretch;gap:0;padding:0;overflow:hidden;align-self:flex-start;max-width:100%;flex-wrap:wrap}
+.joinPanel .jl{padding:16px 22px;display:flex;flex-direction:column;justify-content:center;gap:2px;font-weight:700}
+.joinPanel .jl b{font-size:20px;word-break:break-all}
+.joinPanel .jr{padding:12px 28px;background:#f1ecff;display:flex;flex-direction:column;justify-content:center;gap:2px;font-weight:800}
+.pin{font-size:clamp(38px,6vw,64px);font-weight:900;letter-spacing:8px;line-height:1;color:#46178f}
+#qr{background:#fff;padding:8px;line-height:0;display:grid;place-items:center}
+.plname{margin-top:6px;font-weight:800;opacity:.95;background:rgba(0,0,0,.28);padding:8px 18px;border-radius:99px}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1100px}
+.tag{display:flex;align-items:center;gap:10px;background:var(--tag);border-radius:12px;padding:6px 16px 6px 6px;font-weight:800;font-size:clamp(16px,2vw,22px);box-shadow:0 5px 0 rgba(0,0,0,.28);animation:pop .35s;position:relative}
+.tag .tav{width:46px;height:46px;flex:none}
+.tag.off{opacity:.45}
+.tag .tx{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#e21b3c;font-size:13px;line-height:22px;display:none;font-weight:900}
+.tag:hover .tx{display:block}
+.wait{font-weight:800;font-size:22px;opacity:.9;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.lobbybar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;justify-content:center;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.35));z-index:3}
+.gg{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:6px 20px 20px;align-items:start}
+@media(max-width:980px){.gg{grid-template-columns:1fr}}
+.stage{background:var(--tag);border-radius:26px;min-height:66vh;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.kick{font-weight:800;opacity:.8;font-size:clamp(16px,2vw,22px)}
+.big{font-size:clamp(44px,9vw,120px);font-weight:900;line-height:1.05;word-break:break-word;text-shadow:0 5px 0 rgba(0,0,0,.25)}
+.med{font-size:clamp(20px,3vw,38px);font-weight:800}
 .ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.ctl .btn{font-size:20px;padding:16px 26px}
-.prog{width:min(560px,90%);height:14px;background:#12142b;border-radius:99px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--pink))}
-.eq{display:flex;gap:7px;align-items:flex-end;height:90px}
-.eq i{width:14px;background:linear-gradient(var(--pink),var(--acc));border-radius:6px;animation:eq 0.9s ease-in-out infinite}
-.eq i:nth-child(1){animation-delay:-.2s}.eq i:nth-child(2){animation-delay:-.5s}.eq i:nth-child(3){animation-delay:-.1s}.eq i:nth-child(4){animation-delay:-.7s}.eq i:nth-child(5){animation-delay:-.35s}.eq i:nth-child(6){animation-delay:-.6s}.eq i:nth-child(7){animation-delay:-.05s}
-@keyframes eq{0%,100%{height:12px}50%{height:90px}}
-.buzzName{animation:pop .35s ease-out;color:var(--pink)}
-@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
-.cover{width:min(240px,50vw);aspect-ratio:1;border-radius:18px;object-fit:cover;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-.board{background:var(--card);border-radius:24px;padding:16px}
-.board h3{display:flex;justify-content:space-between}
-.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);margin-bottom:8px;font-weight:700}
-.pl .rk{width:26px;color:var(--mut)}
+.ctl .btn{font-size:19px;padding:15px 24px}
+.prog{width:min(560px,90%);height:16px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#fff)}
+.disc{width:min(240px,38vw);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#15102b 0 3px,#241b4a 3px 6px);display:grid;place-items:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.disc::after{content:'?';width:34%;aspect-ratio:1;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:900;font-size:clamp(26px,5vw,54px);display:grid;place-items:center}
+.disc.spin{animation:spin 2.4s linear infinite}.disc.pause{animation:spin 2.4s linear infinite;animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hintline{font-size:clamp(20px,3vw,34px);font-weight:800;letter-spacing:3px;opacity:.9}
+.cdn{font-size:clamp(110px,22vw,260px);font-weight:900;line-height:1;animation:pop .6s;color:var(--acc);text-shadow:0 8px 0 rgba(0,0,0,.3)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.buzzav{width:clamp(110px,20vw,200px);height:clamp(110px,20vw,200px);background:#fff;border-radius:50%;padding:12px;animation:pop .35s;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.queue{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700;opacity:.9;flex-wrap:wrap}
+.queue .q{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:99px;padding:4px 12px 4px 4px}
+.queue .q span.qa{width:28px;height:28px}
+.cover{width:min(230px,45vw);aspect-ratio:1;border-radius:18px;object-fit:cover;box-shadow:0 12px 0 rgba(0,0,0,.3)}
+.winner{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.3);border-radius:99px;padding:6px 22px 6px 6px;font-weight:900;font-size:clamp(18px,2.6vw,30px)}
+.winner .wa{width:52px;height:52px;background:#fff;border-radius:50%;padding:3px}
+.board{background:rgba(0,0,0,.28);border-radius:22px;padding:14px;max-height:84vh;overflow:auto}
+.board h3{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:900}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-radius:12px;background:var(--tag);margin-bottom:8px;font-weight:800;position:relative}
+.pl .rk{width:22px;opacity:.7;text-align:center}
+.pl .pav{width:36px;height:36px;flex:none}
 .pl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl .sc{font-variant-numeric:tabular-nums}
-.pl.cur{outline:3px solid var(--pink)}
-.pl.off .nm{opacity:.5}
-.pl.ban{opacity:.55}
-.hint{font-size:12px;color:var(--mut);margin-top:10px}
-/* MODAL */
-.modal{position:fixed;inset:0;background:rgba(5,5,15,.75);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal .box{background:var(--card);border-radius:22px;padding:22px;width:min(560px,100%);display:flex;flex-direction:column;gap:14px;max-height:94vh;overflow:auto}
+.pl .sc{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:99px}
+.pl.cur{outline:3px solid var(--acc)}.pl.off .nm{opacity:.5}.pl.ban{opacity:.55}
+.pl .adj{display:none;gap:3px}.pl:hover .adj{display:flex}.pl:hover .sc{display:none}
+.pl .adj button{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);font-weight:900}
+.hint{font-size:12px;opacity:.75;margin-top:10px;text-align:center}
+/* podium */
+.endwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 20px 50px}
+.endwrap h2{font-size:clamp(34px,6vw,64px);font-weight:900;text-shadow:0 5px 0 rgba(0,0,0,.28)}
+.podium{display:flex;align-items:flex-end;justify-content:center;margin-top:8px;min-height:min(60vh,470px)}
+.pcol{display:flex;flex-direction:column;align-items:center;width:clamp(110px,24vw,250px)}
+.pcol .who{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:8px;opacity:0;transform:translateY(40px);animation:whoin .6s forwards;animation-delay:var(--d2)}
+@keyframes whoin{to{opacity:1;transform:none}}
+.pcol .pa{width:clamp(70px,13vw,140px);height:clamp(70px,13vw,140px);background:#fff;border-radius:50%;padding:6px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.pcol .pn{font-weight:900;font-size:clamp(17px,2.4vw,28px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcol .ps{font-weight:800;opacity:.9}
+.pcol .blk{width:100%;background:var(--pod);border-radius:14px 14px 0 0;display:flex;justify-content:center;padding-top:14px;height:0;box-shadow:inset 0 7px 0 rgba(255,255,255,.14);animation:rise .9s cubic-bezier(.2,.9,.3,1.1) forwards;animation-delay:var(--d)}
+@keyframes rise{to{height:var(--h)}}
+.pcol.r1{--h:clamp(170px,30vh,270px);--d:2.2s;--d2:3s;order:2}
+.pcol.r2{--h:clamp(125px,22vh,200px);--d:1.1s;--d2:1.8s;order:1}
+.pcol.r3{--h:clamp(90px,15vh,140px);--d:0s;--d2:.7s;order:3}
+.podium.static .blk{animation:none;height:var(--h)}.podium.static .who{animation:none;opacity:1;transform:none}
+.badge{width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-weight:900;font-size:26px;color:#fff;background:#f5b301}
+.r2 .badge{background:#9aa5b1}.r3 .badge{background:#d9772b}
+.awards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.award{background:rgba(0,0,0,.3);border-radius:16px;padding:12px 18px;font-weight:800;display:flex;align-items:center;gap:10px}
+.award .aa{width:44px;height:44px;background:#fff;border-radius:50%;padding:3px;flex:none}
+.award small{display:block;opacity:.8;font-weight:700}
+.rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;width:min(960px,100%)}
+/* modales */
+.modal{position:fixed;inset:0;background:rgba(10,4,34,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal .box{background:#fff;color:var(--ink);border-radius:22px;padding:22px;width:min(560px,100%);display:flex;flex-direction:column;gap:14px;max-height:94vh;overflow:auto;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.modal h3{font-size:22px;font-weight:900}
 .mrow{display:flex;gap:14px;align-items:center}
 .mrow img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}
 .mrow>div{flex:1;display:flex;flex-direction:column;gap:8px}
 .rng{display:flex;flex-direction:column;gap:6px}
-.rng label{display:flex;justify-content:space-between;color:var(--mut)}
-input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--pink)}
-.tl{position:relative;height:18px;background:#12142b;border-radius:9px;overflow:hidden}
-.tl .sel{position:absolute;top:0;bottom:0;background:rgba(124,92,255,.55)}
-.tl .ph{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.rng label{display:flex;justify-content:space-between;color:var(--mut);font-weight:700}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:#7b3ff2}
+.tl{position:relative;height:18px;background:#e7e1fa;border-radius:9px;overflow:hidden}
+.tl .sel{position:absolute;top:0;bottom:0;background:rgba(123,63,242,.6)}
+.tl .ph{position:absolute;top:0;bottom:0;width:3px;background:#1b1033}
+.opt{display:flex;flex-direction:column;gap:6px}
+.opt>label{font-weight:800}
+.opt small{color:var(--mut);font-weight:600}
+.seg{display:flex;background:#efeafc;border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;padding:9px 10px;border-radius:9px;font-weight:800;color:var(--mut);white-space:nowrap}
+.seg button.on{background:#7b3ff2;color:#fff}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;padding:6px 0}
+.tog button{width:54px;height:30px;border-radius:99px;background:#cfc7ea;position:relative;flex:none;transition:.15s}
+.tog button::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.tog button.on{background:#26b24b}.tog button.on::after{left:27px}
+/* sélecteur d'avatar */
+.pk-prev{width:120px;height:120px;margin:0 auto;background:#efeafc;border-radius:50%;padding:8px}
+.pk h4{font-weight:900;margin:12px 0 6px}
+.pk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pk-it{background:#f1edff;border-radius:12px;padding:4px;border:3px solid transparent;aspect-ratio:1}
+.pk-it.on{border-color:#7b3ff2;background:#e5dcff}
+.pk-colors{display:flex;gap:8px;flex-wrap:wrap}
+.pk-col{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d9d3ee}
+.pk-col.on{box-shadow:0 0 0 3px #7b3ff2}
+.pk-dice{display:block;margin:8px auto 0;padding:8px 16px;background:#efeafc;border-radius:99px;font-weight:800;color:var(--ink)}
+/* téléphone élève */
+#vPlay{display:flex;flex-direction:column;padding:16px;max-width:560px;margin:0 auto;gap:12px;min-height:100vh;transition:background .2s}
+body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!important}
+#pMsg{text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;min-height:70px;display:flex;align-items:center;justify-content:center;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#pMsg .cd{font-size:110px;line-height:1;animation:pop .6s;color:var(--acc)}
+#pBuzzWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:240px}
+#buzz{width:min(78vw,50vh);height:min(78vw,50vh);border-radius:50%;font-size:clamp(34px,10vw,62px);font-weight:900;letter-spacing:2px;color:#fff;background:radial-gradient(circle at 35% 30%,#ff8a9a,#e21b3c 60%,#a4122b);box-shadow:0 14px 0 #6b0f2a,0 24px 50px rgba(0,0,0,.35);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .06s,box-shadow .06s}
+#buzz.pressed{transform:translateY(10px);box-shadow:0 4px 0 #6b0f2a,0 8px 20px rgba(0,0,0,.35)}
+#buzz:disabled{background:radial-gradient(circle at 35% 30%,#8b8fb0,#4d5080 60%,#363863);box-shadow:0 14px 0 #23254a;opacity:.85}
+#pSub{text-align:center;font-weight:700;min-height:26px;opacity:.95}
+#pEnd .t3{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border-radius:14px;padding:6px 14px 6px 6px;margin:6px auto;width:min(320px,100%);font-weight:800}
+#pEnd .t3 .ta{width:40px;height:40px;background:#fff;border-radius:50%;padding:2px;flex:none}
+.pbar{display:flex;align-items:center;gap:10px;background:var(--tag);border-radius:16px;padding:8px 14px 8px 8px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.pbar .pa{width:46px;height:46px;background:#fff;border-radius:50%;padding:2px;flex:none}
+.pbar .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar .pill{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 12px}
+#pStatus{text-align:center;font-size:12px;opacity:.75}
+@media(max-width:700px){.htools .btn span{display:none}.joinPanel{align-self:stretch}}
 </style>
 </head>
-<body>
+<body data-theme="neon">
+<div id="fx"></div>
 
-<!-- ACCUEIL -->
-<section id="home" class="view center">
-  <h1>🎧 Blind Test Buzzer</h1>
-  <p class="muted">Le blind test où on buzze depuis son téléphone</p>
-  <div class="homeBtns">
-    <button class="btn" id="goHost">👩‍🏫 Je suis le prof</button>
-    <button class="btn ghost" id="goStudent">📱 Je suis élève</button>
+<!-- ============ ACCUEIL ============ -->
+<section id="vHome" class="view">
+  <div class="logo"><span class="ic">♪</span>Buzz<b>Beat</b></div>
+  <p style="font-weight:800;font-size:18px;opacity:.95">Le blind test où l'on buzze depuis son téléphone</p>
+  <div class="card pinCard">
+    <input id="hPin" placeholder="CODE DE LA PARTIE" maxlength="5" autocomplete="off" autocapitalize="characters">
+    <button class="btn green big" id="goPin">Entrer</button>
   </div>
+  <button class="linkbtn" id="goTeacher">Tu es prof ou animateur ? Crée une partie →</button>
 </section>
 
-<!-- ÉLÈVE -->
-<section id="student" class="view hidden">
-  <div id="sJoin" class="joinCard">
-    <h2>Rejoindre la partie</h2>
-    <input id="sCode" placeholder="CODE" maxlength="5" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:6px;text-align:center;font-weight:800;font-size:24px">
-    <input id="sName" placeholder="Ton prénom" maxlength="16" autocomplete="off">
-    <button class="btn" id="sGo">Rejoindre</button>
-    <p id="sErr" class="muted"></p>
-  </div>
-  <div id="sPlay" class="hidden">
-    <div class="sTop"><span id="sNameTop"></span><span id="sScore"></span></div>
-    <div id="sMsg"></div>
-    <div id="buzzWrap"><button id="buzz" disabled>BUZZ</button></div>
-    <div id="sSub"></div>
-    <div id="sStatus"></div>
-  </div>
-</section>
-
-<!-- PROF -->
-<section id="host" class="view hidden">
-  <div id="fileWarn" class="warnbar hidden">⚠️ Le site est ouvert depuis un fichier sur ton ordinateur : les élèves ne pourront pas rejoindre. Mets-le en ligne (voir explications) puis ouvre l'adresse en ligne.</div>
-  <div class="hbar">
-    <button class="tab on" data-tab="game">🎮 Jeu</button>
-    <button class="tab" data-tab="playlist">🎵 Playlist</button>
-    <span class="grow"></span>
-    <span class="chip"><span class="dot" id="hDot"></span><span id="hStatus">Connexion…</span></span>
-    <span class="chip">Code : <b id="hCode">-----</b></span>
-    <span class="chip">👥 <b id="hCount">0</b></span>
-    <button class="btn ghost sm" id="hFull">⛶ Plein écran</button>
-  </div>
-
-  <div id="tabGame" class="game">
-    <div>
-      <div class="stage" id="stage"></div>
-      <div class="hint">Raccourcis : <b>Espace</b> = lancer / suivant · <b>V</b> = ✅ · <b>X</b> = ❌ · <b>R</b> = révéler</div>
+<!-- ============ ÉLÈVE : REJOINDRE ============ -->
+<section id="vJoin" class="view hidden">
+  <div class="joinWrap">
+    <div class="logo sm"><span class="ic">♪</span>Buzz<b>Beat</b></div>
+    <div class="card jcard">
+      <div class="mut" style="font-weight:800;text-align:center">Partie <b id="jCode" style="color:#46178f;letter-spacing:3px"></b></div>
+      <input id="jName" placeholder="Ton pseudo" maxlength="16" autocomplete="off">
+      <div class="pk" id="jPicker"></div>
+      <button class="btn green big" id="jGo">C'est parti !</button>
+      <p id="jErr"></p>
+      <button class="linkbtn" style="color:var(--mut)" id="jBack">← Changer de code</button>
     </div>
-    <div class="board"><h3><span>🏆 Classement</span><span class="muted" id="trackCount"></span></h3><div id="board"></div></div>
   </div>
+</section>
 
-  <div id="tabPlaylist" class="wrap hidden">
-    <div class="cols">
+<!-- ============ ÉLÈVE : JEU ============ -->
+<section id="vPlay" class="view hidden">
+  <div style="text-align:center"><div class="logo sm"><span class="ic">♪</span>Buzz<b>Beat</b></div></div>
+  <div id="pMsg"></div>
+  <div id="pBuzzWrap"><button id="buzz" disabled>BUZZ</button></div>
+  <div id="pEnd" class="hidden" style="text-align:center"></div>
+  <div id="pSub"></div>
+  <div class="pbar"><button class="pa" id="pAv"></button><span class="pn" id="pName"></span><span class="pill" id="pRank"></span><span class="pill" id="pScore">0</span></div>
+  <div id="pStatus"></div>
+</section>
+
+<!-- ============ PROF : CONNEXION ============ -->
+<section id="vAuth" class="view hidden">
+  <div class="authWrap">
+    <div class="logo"><span class="ic">♪</span>Buzz<b>Beat</b></div>
+    <div class="card acard">
+      <div id="aForm" style="display:flex;flex-direction:column;gap:12px">
+        <div class="atabs"><button class="on" data-m="in">Connexion</button><button data-m="up">Créer un compte</button></div>
+        <input id="aMail" type="email" placeholder="Adresse e-mail" autocomplete="email">
+        <input id="aPass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+        <button class="btn green big" id="aGo">Se connecter</button>
+        <p id="aMsg"></p>
+        <div class="or">ou</div>
+      </div>
+      <button class="btn white" id="aGuest">Continuer sans compte</button>
+      <p class="note" id="aNote">Sans compte, tes playlists sont gardées uniquement sur cet appareil.</p>
+    </div>
+    <button class="linkbtn" id="aBack">← Retour</button>
+  </div>
+</section>
+
+<!-- ============ PROF : BIBLIOTHÈQUE ============ -->
+<section id="vLib" class="view hidden">
+  <nav class="nav">
+    <div class="logo sm"><span class="ic">♪</span>Buzz<b>Beat</b></div>
+    <input id="lSearch" placeholder="🔎 Rechercher une playlist">
+    <span class="grow"></span>
+    <button class="btn dark sm" id="lOpts">⚙ Options</button>
+    <span id="lUser"></span>
+  </nav>
+  <div class="libwrap">
+    <h2>📚 Ma bibliothèque</h2>
+    <div class="mut" style="color:#fff;opacity:.85;font-weight:700">Crée tes playlists, lance une partie en un clic.</div>
+    <div id="lBanners"></div>
+    <div class="grid" id="lGrid"></div>
+  </div>
+</section>
+
+<!-- ============ PROF : ÉDITEUR ============ -->
+<section id="vEdit" class="view hidden">
+  <nav class="nav">
+    <button class="btn white sm" id="eBack">← Bibliothèque</button>
+    <span class="grow"></span>
+    <span id="eState" style="font-weight:800;opacity:.85"></span>
+    <button class="btn white sm" id="eSave">💾 Enregistrer</button>
+    <button class="btn green sm" id="ePlay">▶ Jouer</button>
+  </nav>
+  <div class="ewrap">
+    <div class="card ehead">
+      <div class="ecover" id="eCover"></div>
+      <div class="egrow">
+        <input id="eName" maxlength="40" placeholder="Nom de la playlist">
+        <div class="emojis" id="eEmojis"></div>
+        <div class="grads" id="eGrads"></div>
+      </div>
+    </div>
+    <div class="ecols">
       <div class="card">
-        <h3>🔎 Chercher une musique</h3>
+        <h3>🔎 Ajouter des musiques</h3>
         <form class="search" id="searchForm">
           <input id="q" placeholder="Titre ou artiste (ex : Angèle Balance ton quoi)" autocomplete="off">
           <button class="btn" type="submit">Chercher</button>
         </form>
-        <div id="results"><p class="muted">Tape un titre ou un artiste. Chaque musique est disponible en extrait de 30 secondes, dans lequel tu choisis ton passage.</p></div>
+        <div id="results"><p class="mut" style="font-weight:700">Tape un titre ou un artiste. Chaque musique est disponible en extrait de 30 secondes, dans lequel tu choisis ton passage.</p></div>
       </div>
       <div class="card">
-        <h3>📋 Ma playlist <span class="muted" id="plCount"></span></h3>
-        <div class="row" style="margin-bottom:12px;flex-wrap:wrap">
-          <button class="btn ghost sm" id="shuffle">🔀 Mélanger</button>
-          <button class="btn ghost sm" id="clearPl">🗑 Vider</button>
-          <span class="muted" style="margin-left:auto">Bonus rapidité :</span>
-          <select id="bonusSel" style="width:auto;padding:7px 10px">
-            <option value="0">Aucun</option>
-            <option value="0.5">Léger (jusqu'à +0,5)</option>
-            <option value="1">Fort (jusqu'à +1)</option>
-          </select>
+        <h3>📋 Morceaux <span class="mut" id="plCount"></span></h3>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn white sm" id="shuffleBtn">🔀 Mélanger</button>
+          <button class="btn white sm" id="clearBtn">🗑 Vider</button>
         </div>
-        <div id="playlist"></div>
+        <div id="eTracks"></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- MODAL EXTRAIT -->
-<div id="modal" class="modal hidden">
-  <div class="box">
-    <div class="mrow">
-      <img id="mArt" alt="">
-      <div>
-        <input id="mTitle" placeholder="Titre">
-        <input id="mArtist" placeholder="Artiste">
-      </div>
+<!-- ============ PROF : PARTIE ============ -->
+<section id="vHost" class="view hidden">
+  <header class="htop">
+    <div id="hLogo"></div>
+    <span id="hCodeChip"></span>
+    <div class="htools">
+      <button class="btn dark sm" id="hSound">🔊</button>
+      <button class="btn dark sm" id="hOpts">⚙ <span>Options</span></button>
+      <button class="btn dark sm" id="hFull">⛶ <span>Plein écran</span></button>
+      <button class="btn dark sm" id="hQuit">⏏ <span>Quitter</span></button>
     </div>
-    <div class="rng"><label><span>Début de l'extrait</span><b id="mStartV"></b></label><input type="range" id="mStart" min="0" max="28" step="0.5" value="0"></div>
-    <div class="rng"><label><span>Durée de l'extrait</span><b id="mDurV"></b></label><input type="range" id="mDur" min="2" max="30" step="0.5" value="10"></div>
-    <div class="tl"><div class="sel" id="mSel"></div><div class="ph" id="mPh"></div></div>
-    <div class="row" style="flex-wrap:wrap">
-      <button class="btn ghost" id="mTest">▶ Tester l'extrait</button>
-      <span style="flex:1"></span>
-      <button class="btn ghost" id="mCancel">Annuler</button>
-      <button class="btn ok" id="mAdd">Ajouter</button>
-    </div>
+  </header>
+  <main id="hMain"></main>
+</section>
+
+<!-- ============ MODALES ============ -->
+<div id="mTrack" class="modal hidden"><div class="box">
+  <div class="mrow"><img id="tArt" alt=""><div><input id="tTitle" placeholder="Titre"><input id="tArtist" placeholder="Artiste"></div></div>
+  <div class="rng"><label><span>Début de l'extrait</span><b id="tStartV"></b></label><input type="range" id="tStart" min="0" max="28" step="0.5" value="0"></div>
+  <div class="rng"><label><span>Durée de l'extrait</span><b id="tDurV"></b></label><input type="range" id="tDur" min="2" max="30" step="0.5" value="10"></div>
+  <div class="tl"><div class="sel" id="tSel"></div><div class="ph" id="tPh"></div></div>
+  <div class="row" style="flex-wrap:wrap">
+    <button class="btn white" id="tTest">▶ Tester l'extrait</button><span class="grow"></span>
+    <button class="btn white" id="tCancel">Annuler</button><button class="btn green" id="tAdd">Ajouter</button>
   </div>
-</div>
+</div></div>
+
+<div id="mAvatar" class="modal hidden"><div class="box">
+  <h3>Change ton avatar</h3>
+  <div class="pk" id="aPicker"></div>
+  <div class="row"><button class="btn white grow" id="avCancel">Annuler</button><button class="btn green grow" id="avOk">Valider</button></div>
+</div></div>
+
+<div id="mOpts" class="modal hidden"><div class="box">
+  <h3>⚙ Options de la partie</h3>
+  <div id="optsBody" style="display:flex;flex-direction:column;gap:14px"></div>
+  <button class="btn green" id="optsOk">Terminé</button>
+</div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* =====================================================================
+   CONFIGURATION DES COMPTES (Supabase) — à remplir pour activer les comptes
+   ===================================================================== */
+const SUPA_URL = 'https://hxdvclnrikicoxuafbdt.supabase.co';
+const SUPA_KEY = 'sb_publishable_qFFfI_GiqPTUwnOePoDzYg_6xIAefjc';   // clé publique (sans danger dans le site)
+
 /* ============ OUTILS ============ */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtScore = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+const round1 = n => Math.round(n * 10) / 10;
+const fmtScore = n => round1(n).toString().replace('.', ',');
 const fmtT = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(Math.floor(r)).padStart(2, '0') + (r % 1 ? '.5' : ''); };
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-function show(id) { $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== id)); }
-const PREFIX = 'btq-';
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const rnd = n => Math.floor(Math.random() * n);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const PREFIX = 'bbt-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => Array.from({length: 5}, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-function joinUrl(code) { return location.href.split('#')[0].split('?')[0] + '?c=' + code; }
+const newCode = () => Array.from({length: 5}, () => CODE_CHARS[rnd(CODE_CHARS.length)]).join('');
+const baseUrl = () => location.href.split('#')[0].split('?')[0];
+const joinUrl = code => baseUrl() + '?c=' + code;
+const LOGO = '<div class="logo"><span class="ic">♪</span>Buzz<b>Beat</b></div>';
+const LOGO_SM = '<div class="logo sm"><span class="ic">♪</span>Buzz<b>Beat</b></div>';
 
+function show(id) { $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== id)); window.scrollTo(0, 0); document.body.classList.remove('moodme', 'moodko'); }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+
+/* ============ SONS ============ */
 let AC = null;
-function beep() {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.12;
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + 0.2);
-  } catch (e) {}
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function tone(f, d = .15, type = 'sine', v = .15, delay = 0) {
+  if (!OPTS.sound) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .03);
 }
-
-/* ============ ACCUEIL ============ */
-$('#goHost').onclick = startHost;
-$('#goStudent').onclick = () => openStudent('');
-const qp = new URLSearchParams(location.search).get('c');
-if (qp) openStudent(qp.toUpperCase());
-else show('home');
-
-/* ============ PROF ============ */
-const H = {
-  peer: null, code: null, players: {}, playlist: [], idx: -1, phase: 'lobby',
-  queue: [], banned: new Set(), winner: null, gain: 0, frozen: 0, pauseWall: 0,
-  bonusMax: 0.5, audio: new Audio(), retries: 0
+const SFX = {
+  buzz: () => { tone(880, .18, 'square', .11); tone(1175, .2, 'square', .09, .09); },
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .24, 'triangle', .16, i * .09)),
+  ko: () => { tone(220, .3, 'sawtooth', .11); tone(165, .45, 'sawtooth', .11, .15); },
+  tick: () => tone(660, .1, 'sine', .15),
+  go: () => tone(990, .4, 'sine', .18),
+  fan: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .45, 'triangle', .15, i * .14))
 };
-H.audio.preload = 'auto';
-H.audio.onended = () => { if (H.phase === 'playing') timeUp(); };
 
-function startHost() {
-  show('host');
-  if (location.protocol === 'file:') $('#fileWarn').classList.remove('hidden');
-  H.playlist = lsGet('bt_pl', []);
-  H.bonusMax = lsGet('bt_set', {bonusMax: 0.5}).bonusMax;
-  $('#bonusSel').value = String(H.bonusMax);
-  const saved = lsGet('bt_players', {});
-  for (const pid in saved) H.players[pid] = {name: saved[pid].name, score: saved[pid].score, conn: null, online: false};
-  document.body.addEventListener('click', () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} }, {once: true});
-  openPeer(lsGet('bt_code', null) || newCode());
-  setTab(H.playlist.length ? 'game' : 'playlist');
-  sync();
+/* ============ CONFETTIS ============ */
+function confetti(ms = 3600) {
+  const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+  const x = c.getContext('2d'), W = c.width = innerWidth, Hh = c.height = innerHeight;
+  const cols = ['#ffd23f', '#ff4fa3', '#27c4e8', '#3ddc84', '#ffffff', '#ff7a45'];
+  const P = Array.from({length: 170}, () => ({x: Math.random() * W, y: -20 - Math.random() * Hh * .7, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, s: 6 + Math.random() * 8, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, c: cols[rnd(cols.length)]}));
+  const t0 = performance.now();
+  (function f(t) {
+    x.clearRect(0, 0, W, Hh);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); x.restore(); });
+    if (t - t0 < ms) requestAnimationFrame(f); else c.remove();
+  })(t0);
 }
 
-function setHostStatus(txt, on) { $('#hStatus').textContent = txt; $('#hDot').classList.toggle('on', !!on); }
-
-function openPeer(code) {
-  H.code = code;
-  $('#hCode').textContent = code;
-  setHostStatus('Connexion…', false);
-  const peer = new Peer(PREFIX + code);
-  H.peer = peer;
-  peer.on('open', () => { lsSet('bt_code', code); H.retries = 0; setHostStatus('En ligne', true); sync(); });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') {
-      peer.destroy();
-      if (H.retries++ < 3) setTimeout(() => openPeer(code), 2500);
-      else { H.retries = 0; openPeer(newCode()); }
-    } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
-      setHostStatus('Réseau instable…', false);
-    } else setHostStatus('Erreur : ' + e.type, false);
-  });
-  peer.on('disconnected', () => { setHostStatus('Reconnexion…', false); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
-  peer.on('connection', onHostConn);
-}
-
-function onHostConn(c) {
-  c.on('data', d => onHostMsg(c, d));
-  c.on('close', () => {
-    const p = c._pid && H.players[c._pid];
-    if (p && p.conn === c) { p.online = false; sync(); }
-  });
-  c.on('error', () => {});
-}
-
-function onHostMsg(c, d) {
-  if (!d || typeof d !== 'object') return;
-  if (d.t === 'join') {
-    const pid = String(d.pid || '').slice(0, 40);
-    if (!pid) return;
-    let name = String(d.name || 'Élève').trim().slice(0, 16) || 'Élève';
-    let p = H.players[pid];
-    if (!p) {
-      const taken = Object.values(H.players).map(x => x.name.toLowerCase());
-      let base = name, n = 2;
-      while (taken.includes(name.toLowerCase())) name = base + ' ' + n++;
-      p = H.players[pid] = {name, score: 0, conn: null, online: false};
-    }
-    c._pid = pid;
-    p.conn = c; p.online = true;
-    sync();
-  } else if (d.t === 'buzz' && c._pid) {
-    onBuzz(c._pid);
+/* ============ THÈMES ============ */
+const THEMES = {
+  neon: {n: 'Néon', i: '🎵', e: ['🎵', '🎶', '✨', '⭐'], d: 'up'},
+  halloween: {n: 'Halloween', i: '🎃', e: ['🎃', '👻', '🦇', '🕸️'], d: 'down'},
+  noel: {n: 'Noël', i: '🎄', e: ['❄️', '🎄', '⭐', '🎁'], d: 'down'},
+  ocean: {n: 'Océan', i: '🌊', e: ['🫧', '🐠', '🐚', '🌊'], d: 'up'},
+  disco: {n: 'Disco', i: '🪩', e: ['🪩', '✨', '🎶', '💃'], d: 'up'}
+};
+function applyTheme(t) {
+  if (!THEMES[t]) t = 'neon';
+  if (document.body.dataset.theme === t && $('#fx').children.length) return;
+  document.body.dataset.theme = t;
+  const fx = $('#fx'); fx.innerHTML = '';
+  const T = THEMES[t];
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('span');
+    s.textContent = T.e[i % T.e.length]; s.className = T.d;
+    s.style.cssText = `left:${Math.random() * 100}%;font-size:${16 + Math.random() * 28}px;animation-duration:${10 + Math.random() * 14}s;animation-delay:${-Math.random() * 24}s`;
+    fx.appendChild(s);
   }
 }
 
-const cur = () => (H.idx >= 0 && H.idx < H.playlist.length) ? H.playlist[H.idx] : null;
-const elapsed = () => { const t = cur(); return t ? Math.max(0, H.audio.currentTime - t.start) : 0; };
-
-function rankList() {
-  const arr = Object.entries(H.players).map(([pid, p]) => ({pid, name: p.name, score: p.score, online: p.online}));
-  arr.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  arr.forEach(r => r.rank = 1 + arr.filter(x => x.score > r.score).length);
-  return arr;
+/* ============ AVATARS (dessinés ici, 100 % originaux) ============ */
+const INK = '#1b1033';
+const AV_COLORS = ['#ff5d73', '#ff9f1c', '#ffd23f', '#3ddc84', '#27c4e8', '#4d7cff', '#9b5cff', '#ff6ec7', '#9aa7c0', '#ff7a45'];
+const AV_NAMES = ['Blob', 'Chat', 'Ours', 'Lapin', 'Hibou', 'Robot', 'Fantôme', 'Alien', 'Renard', 'Grenouille'];
+function shade(h, a) {
+  const n = parseInt(h.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(x => x.toString(16).padStart(2, '0')).join('');
 }
-
-function publicState(pid, ranking) {
-  const t = cur(), q0 = H.queue[0], p = H.players[pid];
-  const me = ranking.find(r => r.pid === pid);
-  return {
-    t: 'state', phase: H.phase, n: H.idx + 1, total: H.playlist.length,
-    buzzer: q0 ? H.players[q0.pid].name : null, buzzerMe: q0 ? q0.pid === pid : false,
-    qpos: H.queue.findIndex(q => q.pid === pid), banned: H.banned.has(pid),
-    score: p.score, rank: me ? me.rank : 0, nPlayers: ranking.length,
-    winner: H.winner ? H.players[H.winner].name : null, winnerMe: H.winner === pid, gain: H.gain,
-    track: (H.phase === 'revealed' && t) ? {title: t.title, artist: t.artist} : null
+const eyes = (y = 50, dx = 13, r = 7) => [-1, 1].map(s => `<circle cx="${50 + s * dx}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${50 + s * dx + 1}" cy="${y + 1}" r="${r * .55}" fill="${INK}"/><circle cx="${50 + s * dx + 2.5}" cy="${y - 1}" r="${r * .2}" fill="#fff"/>`).join('');
+const smile = (y = 64, w = 9) => `<path d="M${50 - w} ${y}Q50 ${y + w} ${50 + w} ${y}" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+const blush = (y = 60, dx = 22) => [-1, 1].map(s => `<ellipse cx="${50 + s * dx}" cy="${y}" rx="5" ry="3.2" fill="#ff8fb1" opacity=".55"/>`).join('');
+const CREATURES = [
+  (c, d, l) => `<path d="M26 34 22 10 42 26Z" fill="${d}"/><path d="M74 34 78 10 58 26Z" fill="${d}"/><ellipse cx="50" cy="58" rx="36" ry="33" fill="${c}"/><ellipse cx="50" cy="70" rx="21" ry="15" fill="${l}"/>${eyes(50)}${smile(63, 9)}${blush(61, 26)}`,
+  (c, d, l) => `<path d="M17 46 22 8 48 27Z" fill="${c}"/><path d="M83 46 78 8 52 27Z" fill="${c}"/><path d="M25 38 27 20 38 29Z" fill="#ff9db8"/><path d="M75 38 73 20 62 29Z" fill="#ff9db8"/><circle cx="50" cy="58" r="35" fill="${c}"/><ellipse cx="50" cy="69" rx="17" ry="12" fill="${l}"/>${eyes(51)}<path d="M46 60 54 60 50 65Z" fill="#ff7a9c"/><path d="M50 65Q44 71 39 68M50 65Q56 71 61 68" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 58 29 61M13 68 29 66M87 58 71 61M87 68 71 66" stroke="${d}" stroke-width="2" stroke-linecap="round"/>`,
+  (c, d, l) => `<circle cx="22" cy="26" r="13" fill="${c}"/><circle cx="78" cy="26" r="13" fill="${c}"/><circle cx="22" cy="26" r="6.5" fill="${l}"/><circle cx="78" cy="26" r="6.5" fill="${l}"/><circle cx="50" cy="56" r="36" fill="${c}"/><ellipse cx="50" cy="68" rx="16" ry="12" fill="${l}"/>${eyes(48, 15, 6.5)}<ellipse cx="50" cy="63" rx="5.5" ry="4" fill="${INK}"/><path d="M50 67V71M50 71Q45 75 41 72M50 71Q55 75 59 72" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  (c, d, l) => `<ellipse cx="34" cy="20" rx="9" ry="21" fill="${c}"/><ellipse cx="66" cy="20" rx="9" ry="21" fill="${c}"/><ellipse cx="34" cy="21" rx="4.5" ry="15" fill="#ff9db8"/><ellipse cx="66" cy="21" rx="4.5" ry="15" fill="#ff9db8"/><ellipse cx="50" cy="62" rx="35" ry="31" fill="${c}"/><ellipse cx="50" cy="72" rx="15" ry="10" fill="${l}"/>${eyes(54, 14, 6.5)}<ellipse cx="50" cy="65" rx="4" ry="3" fill="#ff7a9c"/><rect x="45.5" y="70" width="4.5" height="7" rx="1.5" fill="#fff" stroke="${d}" stroke-width="1"/><rect x="50" y="70" width="4.5" height="7" rx="1.5" fill="#fff" stroke="${d}" stroke-width="1"/>${blush(63, 26)}`,
+  (c, d, l) => `<path d="M18 38 14 12 40 24Z" fill="${d}"/><path d="M82 38 86 12 60 24Z" fill="${d}"/><ellipse cx="50" cy="58" rx="35" ry="34" fill="${c}"/><ellipse cx="50" cy="75" rx="20" ry="14" fill="${l}"/><circle cx="34" cy="48" r="14" fill="#fff"/><circle cx="66" cy="48" r="14" fill="#fff"/><circle cx="36" cy="49" r="7" fill="${INK}"/><circle cx="64" cy="49" r="7" fill="${INK}"/><circle cx="38.5" cy="46" r="2.4" fill="#fff"/><circle cx="66.5" cy="46" r="2.4" fill="#fff"/><path d="M44 58 56 58 50 70Z" fill="#ffb02e"/>`,
+  (c, d, l) => `<path d="M50 22V10" stroke="${d}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="5.5" fill="#ff4f6d"/><rect x="12" y="40" width="9" height="22" rx="4" fill="${d}"/><rect x="79" y="40" width="9" height="22" rx="4" fill="${d}"/><rect x="17" y="22" width="66" height="64" rx="17" fill="${c}"/><rect x="25" y="34" width="50" height="34" rx="11" fill="${INK}"/><rect x="31" y="42" width="13" height="14" rx="5" fill="#7df9ff"/><rect x="56" y="42" width="13" height="14" rx="5" fill="#7df9ff"/><path d="M38 77H62" stroke="${d}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 5"/>`,
+  (c, d, l) => `<path d="M16 90V50Q16 12 50 12Q84 12 84 50V90L72 81L61 90L50 81L39 90L28 81Z" fill="${c}"/><path d="M26 40Q30 24 44 20" stroke="${l}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>${eyes(47, 13, 7.5)}<ellipse cx="50" cy="65" rx="6" ry="7.5" fill="${INK}"/>${blush(60, 25)}`,
+  (c, d, l) => `<path d="M34 22 28 8M66 22 72 8" stroke="${d}" stroke-width="3.5" stroke-linecap="round"/><circle cx="27" cy="7" r="5" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="73" cy="7" r="5" fill="${l}" stroke="${d}" stroke-width="2"/><ellipse cx="50" cy="56" rx="34" ry="37" fill="${c}"/><ellipse cx="35" cy="52" rx="11" ry="14" fill="${INK}" transform="rotate(15 35 52)"/><ellipse cx="65" cy="52" rx="11" ry="14" fill="${INK}" transform="rotate(-15 65 52)"/><circle cx="38" cy="46" r="3.6" fill="#fff"/><circle cx="62" cy="46" r="3.6" fill="#fff"/><path d="M42 77Q50 83 58 77" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  (c, d, l) => `<path d="M16 44 20 8 46 28Z" fill="${c}"/><path d="M84 44 80 8 54 28Z" fill="${c}"/><path d="M24 38 25 20 37 29Z" fill="${INK}"/><path d="M76 38 75 20 63 29Z" fill="${INK}"/><circle cx="50" cy="58" r="36" fill="${c}"/><path d="M14 62Q32 60 50 84Q68 60 86 62Q80 92 50 92Q20 92 14 62Z" fill="#fff"/>${eyes(52, 15, 6)}<ellipse cx="50" cy="75" rx="5" ry="3.8" fill="${INK}"/>${blush(66, 28)}`,
+  (c, d, l) => `<circle cx="30" cy="34" r="15" fill="${c}"/><circle cx="70" cy="34" r="15" fill="${c}"/><ellipse cx="50" cy="62" rx="38" ry="30" fill="${c}"/><ellipse cx="50" cy="74" rx="26" ry="14" fill="${l}"/><circle cx="30" cy="33" r="9.5" fill="#fff"/><circle cx="70" cy="33" r="9.5" fill="#fff"/><circle cx="31" cy="35" r="5" fill="${INK}"/><circle cx="71" cy="35" r="5" fill="${INK}"/><circle cx="33" cy="33" r="1.8" fill="#fff"/><circle cx="73" cy="33" r="1.8" fill="#fff"/><path d="M26 64Q50 88 74 64" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>${blush(62, 31)}`
+];
+const ACCS = [
+  () => '',
+  () => `<path d="M26 22 30 4 40 14 50 0 60 14 70 4 74 22Z" fill="#ffc933" stroke="#e09b00" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="12" r="2.6" fill="#ff4f6d"/>`,
+  () => `<path d="M50 -4 32 26H68Z" fill="#ff4fa3"/><path d="M44 8H56M39 17H61" stroke="#fff" stroke-width="3"/><circle cx="50" cy="-3" r="4.5" fill="#ffd23f"/>`,
+  () => `<rect x="21" y="42" width="25" height="16" rx="6" fill="#111"/><rect x="54" y="42" width="25" height="16" rx="6" fill="#111"/><path d="M46 48H54" stroke="#111" stroke-width="3"/><path d="M25 46H31M58 46H64" stroke="#fff" opacity=".5" stroke-width="2" stroke-linecap="round"/>`,
+  () => `<path d="M15 54Q15 12 50 12Q85 12 85 54" fill="none" stroke="#2b2b3d" stroke-width="5" stroke-linecap="round"/><rect x="8" y="44" width="13" height="23" rx="6" fill="#ff4fa3"/><rect x="79" y="44" width="13" height="23" rx="6" fill="#ff4fa3"/>`,
+  () => `<path d="M20 36Q22 10 50 10Q78 10 80 36Z" fill="#2f7bff"/><path d="M60 34Q90 31 95 40Q80 43 60 40Z" fill="#1d5fd6"/><circle cx="50" cy="9" r="3" fill="#fff"/>`,
+  () => `<path d="M62 20 80 8V32ZM62 20 44 8V32Z" fill="#ff4fa3"/><circle cx="62" cy="20" r="5.5" fill="#d6247f"/>`,
+  () => { const cx = 74, cy = 20; return [0, 72, 144, 216, 288].map(a => { const r = a * Math.PI / 180; return `<circle cx="${(cx + Math.cos(r) * 7).toFixed(1)}" cy="${(cy + Math.sin(r) * 7).toFixed(1)}" r="5.5" fill="#ff8fd0"/>`; }).join('') + `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffd23f"/>`; },
+  () => `<path d="M50 2 92 19 50 35 8 19Z" fill="#222"/><path d="M30 28V41Q50 50 70 41V28" fill="#2d2d44"/><path d="M86 21V39" stroke="#ffd23f" stroke-width="2.5"/><circle cx="86" cy="41" r="3.2" fill="#ffd23f"/>`
+];
+const ACC_NAMES = ['Aucun', 'Couronne', 'Fête', 'Lunettes', 'Casque', 'Casquette', 'Nœud', 'Fleur', 'Diplôme'];
+function cleanAv(a) { a = a || {}; const n = (v, m) => { v = parseInt(v); return v >= 0 && v < m ? v : 0; }; return {c: n(a.c, CREATURES.length), k: n(a.k, AV_COLORS.length), a: n(a.a, ACCS.length)}; }
+const randAv = () => ({c: rnd(CREATURES.length), k: rnd(AV_COLORS.length), a: Math.random() < .6 ? 1 + rnd(ACCS.length - 1) : 0});
+function avatarSVG(av) {
+  av = cleanAv(av);
+  const c = AV_COLORS[av.k], d = shade(c, -.28), l = shade(c, .55);
+  return `<svg class="av" viewBox="-6 -12 112 114" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${CREATURES[av.c](c, d, l)}${ACCS[av.a]()}</svg>`;
+}
+function mountPicker(root, av, onChange) {
+  const draw = () => {
+    root.innerHTML = `<div class="pk-prev">${avatarSVG(av)}</div><button class="pk-dice" data-dice>🎲 Au hasard</button>
+      <h4>Personnage</h4><div class="pk-grid">${CREATURES.map((_, i) => `<button class="pk-it ${av.c === i ? 'on' : ''}" data-c="${i}" title="${AV_NAMES[i]}">${avatarSVG({...av, c: i, a: 0})}</button>`).join('')}</div>
+      <h4>Couleur</h4><div class="pk-colors">${AV_COLORS.map((c, i) => `<button class="pk-col ${av.k === i ? 'on' : ''}" data-k="${i}" style="background:${c}"></button>`).join('')}</div>
+      <h4>Accessoire</h4><div class="pk-grid">${ACCS.map((_, i) => `<button class="pk-it ${av.a === i ? 'on' : ''}" data-a="${i}" title="${ACC_NAMES[i]}">${i ? avatarSVG({...av, a: i}) : '<span style="font-size:22px">🚫</span>'}</button>`).join('')}</div>`;
   };
+  root.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dice !== undefined) Object.assign(av, randAv());
+    else if (b.dataset.c !== undefined) av.c = +b.dataset.c;
+    else if (b.dataset.k !== undefined) av.k = +b.dataset.k;
+    else if (b.dataset.a !== undefined) av.a = +b.dataset.a;
+    else return;
+    draw(); onChange && onChange(av);
+  };
+  draw();
 }
 
-function broadcast() {
-  const ranking = rankList();
-  for (const pid in H.players) {
-    const p = H.players[pid];
-    if (p.online && p.conn && p.conn.open) { try { p.conn.send(publicState(pid, ranking)); } catch (e) {} }
+/* ============ OPTIONS ============ */
+const OPTS_DEF = {theme: 'neon', bonus: .5, penalty: 0, scoring: 'simple', countdown: true, shuffle: false, autoReveal: false, hint: false, sound: true};
+let OPTS = {...OPTS_DEF, ...lsGet('bb_opts', {})};
+const saveOpts = () => lsSet('bb_opts', OPTS);
+const seg = (name, list) => `<div class="seg">${list.map(([v, l]) => `<button data-o="${name}" data-v="${v}" class="${String(OPTS[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const tog = (name, label, help) => `<div class="tog"><div>${label}${help ? `<br><small class="mut">${help}</small>` : ''}</div><button data-t="${name}" class="${OPTS[name] ? 'on' : ''}"></button></div>`;
+function renderOpts() {
+  $('#optsBody').innerHTML = `
+    <div class="opt"><label>🎨 Thème</label><div class="seg">${Object.entries(THEMES).map(([k, t]) => `<button data-o="theme" data-v="${k}" class="${OPTS.theme === k ? 'on' : ''}">${t.i} ${t.n}</button>`).join('')}</div></div>
+    <div class="opt"><label>⚡ Bonus de rapidité</label>${seg('bonus', [[0, 'Aucun'], [.5, 'Léger (+0,5 max)'], [1, 'Fort (+1 max)']])}</div>
+    <div class="opt"><label>🎯 Barème</label>${seg('scoring', [['simple', '1 point'], ['split', 'Titre ½ + Artiste ½']])}</div>
+    <div class="opt"><label>❌ Pénalité en cas d'erreur</label>${seg('penalty', [[0, 'Aucune'], [.5, '−0,5'], [1, '−1']])}</div>
+    ${tog('countdown', '⏳ Compte à rebours 3-2-1', 'Avant chaque extrait')}
+    ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
+    ${tog('autoReveal', '🎬 Révéler automatiquement', 'Quand le temps est écoulé')}
+    ${tog('hint', '🔤 Indice : lettres du titre', 'Affiche _ _ _ _ pendant l\'extrait')}
+    ${tog('sound', '🔊 Sons du jeu', 'Buzz, bonne réponse, fanfare…')}`;
+}
+$('#optsBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.o) { const v = b.dataset.v; OPTS[b.dataset.o] = (b.dataset.o === 'bonus' || b.dataset.o === 'penalty') ? +v : v; if (b.dataset.o === 'theme') applyTheme(v); }
+  else if (b.dataset.t) { OPTS[b.dataset.t] = !OPTS[b.dataset.t]; if (b.dataset.t === 'sound') { $('#hSound').textContent = OPTS.sound ? '🔊' : '🔇'; } }
+  else return;
+  saveOpts(); renderOpts();
+  if (H.active) sync();
+});
+function openOpts() { renderOpts(); openModal('#mOpts'); }
+$('#optsOk').onclick = () => closeModal('#mOpts');
+$('#lOpts').onclick = openOpts;
+$('#hOpts').onclick = openOpts;
+
+/* ============ COMPTES + BIBLIOTHÈQUE ============ */
+let sb = null;
+try { if (SUPA_URL && SUPA_KEY && window.supabase) sb = window.supabase.createClient(SUPA_URL, SUPA_KEY); } catch (e) { sb = null; }
+const U = {user: null, ready: false};
+async function initAuth() {
+  if (sb) {
+    try {
+      const {data} = await sb.auth.getSession();
+      U.user = data && data.session ? data.session.user : null;
+      sb.auth.onAuthStateChange((ev, s) => { U.user = s ? s.user : null; });
+    } catch (e) {}
   }
+  U.ready = true;
 }
-
-function saveHost() {
-  lsSet('bt_pl', H.playlist);
-  lsSet('bt_players', Object.fromEntries(Object.entries(H.players).map(([k, p]) => [k, {name: p.name, score: p.score}])));
-  lsSet('bt_set', {bonusMax: H.bonusMax});
-}
-
-function sync() { renderGame(); renderPlaylist(); broadcast(); saveHost(); }
-
-/* --- logique de jeu --- */
-function stopAudio() { try { H.audio.pause(); } catch (e) {} }
-
-function loadTrack(i) {
-  stopAudio();
-  H.idx = i; H.queue = []; H.banned = new Set(); H.winner = null; H.gain = 0;
-  if (i >= H.playlist.length) H.phase = 'finished';
-  else { H.audio.src = H.playlist[i].url; H.phase = 'ready'; }
-  sync();
-}
-
-function playExtract() {
-  const t = cur(); if (!t) return;
-  const a = H.audio;
-  const go = () => { a.currentTime = t.start; a.play().catch(() => {}); };
-  H.phase = 'playing';
-  if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, {once: true});
-  sync();
-}
-
-function timeUp() { stopAudio(); H.phase = 'timeup'; sync(); }
-
-function onBuzz(pid) {
-  const p = H.players[pid]; if (!p) return;
-  if (H.phase !== 'playing' && H.phase !== 'locked') return;
-  if (H.banned.has(pid) || H.queue.some(q => q.pid === pid)) return;
-  let el;
-  if (H.phase === 'playing') {
-    el = elapsed(); stopAudio(); H.frozen = el; H.pauseWall = performance.now();
-  } else {
-    el = H.frozen + (performance.now() - H.pauseWall) / 1000;
+const mapRow = r => ({id: r.id, name: r.name, emoji: r.emoji, color: r.color, tracks: r.tracks || [], updated: r.updated_at});
+const LIB = {
+  items: [],
+  async load() {
+    if (U.user && sb) {
+      const {data, error} = await sb.from('bb_playlists').select('*').order('updated_at', {ascending: false});
+      if (error) throw error;
+      this.items = data.map(mapRow);
+    } else this.items = lsGet('bb_lib_guest', []);
+  },
+  async save(pl) {
+    const now = new Date().toISOString();
+    if (U.user && sb) {
+      const row = {name: pl.name, emoji: pl.emoji, color: pl.color, tracks: pl.tracks, updated_at: now};
+      let res;
+      if (pl.id && !String(pl.id).startsWith('l_')) res = await sb.from('bb_playlists').update(row).eq('id', pl.id).select().single();
+      else res = await sb.from('bb_playlists').insert(row).select().single();
+      if (res.error) throw res.error;
+      return mapRow(res.data);
+    }
+    const all = lsGet('bb_lib_guest', []);
+    const item = {...pl, id: pl.id || 'l_' + uid(), updated: now};
+    const i = all.findIndex(x => x.id === item.id);
+    if (i >= 0) all[i] = item; else all.unshift(item);
+    lsSet('bb_lib_guest', all);
+    return item;
+  },
+  async remove(id) {
+    if (U.user && sb) { const {error} = await sb.from('bb_playlists').delete().eq('id', id); if (error) throw error; }
+    else lsSet('bb_lib_guest', lsGet('bb_lib_guest', []).filter(x => x.id !== id));
   }
-  H.queue.push({pid, el});
-  if (H.queue.length === 1) beep();
-  H.phase = 'locked';
-  sync();
-}
+};
 
-function judge(ok) {
-  if (H.phase !== 'locked' || !H.queue.length) return;
-  const q = H.queue.shift(), p = H.players[q.pid], t = cur();
-  if (ok) {
-    const bonus = H.bonusMax * Math.max(0, 1 - q.el / t.dur);
-    const gain = Math.round((1 + bonus) * 10) / 10;
-    p.score = Math.round((p.score + gain) * 10) / 10;
-    H.winner = q.pid; H.gain = gain; H.queue = [];
-    reveal();
-  } else {
-    H.banned.add(q.pid);
-    if (H.queue.length) { sync(); return; }
-    // plus personne dans la file : la musique reprend
-    if (H.audio.currentTime >= t.start + t.dur - 0.05) timeUp();
-    else { H.phase = 'playing'; H.audio.play().catch(() => {}); sync(); }
+/* --- écran de connexion --- */
+let authMode = 'in';
+function openAuth() {
+  show('vAuth');
+  $('#aMsg').textContent = ''; $('#aMsg').className = '';
+  $('#aForm').classList.toggle('hidden', !sb);
+  $('#aNote').textContent = sb ? 'Sans compte, tes playlists sont gardées uniquement sur cet appareil.' : 'Les comptes ne sont pas encore activés sur ce site : tes playlists sont gardées sur cet appareil.';
+}
+$$('.atabs button').forEach(b => b.onclick = () => {
+  authMode = b.dataset.m;
+  $$('.atabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#aGo').textContent = authMode === 'in' ? 'Se connecter' : 'Créer mon compte';
+  $('#aPass').autocomplete = authMode === 'in' ? 'current-password' : 'new-password';
+  $('#aMsg').textContent = '';
+});
+$('#aGo').onclick = async () => {
+  const email = $('#aMail').value.trim(), password = $('#aPass').value, msg = $('#aMsg');
+  msg.className = '';
+  if (!email || password.length < 6) { msg.textContent = 'Entre un e-mail et un mot de passe (6 caractères min.).'; return; }
+  $('#aGo').disabled = true;
+  try {
+    if (authMode === 'in') {
+      const {data, error} = await sb.auth.signInWithPassword({email, password});
+      if (error) throw error;
+      U.user = data.user; lsSet('bb_guest', 0); await openLibrary();
+    } else {
+      const {data, error} = await sb.auth.signUp({email, password});
+      if (error) throw error;
+      if (data.session) { U.user = data.user; lsSet('bb_guest', 0); await openLibrary(); }
+      else { msg.className = 'ok'; msg.textContent = 'Compte créé ! Vérifie ta boîte mail pour confirmer, puis connecte-toi.'; }
+    }
+  } catch (e) {
+    const m = String(e.message || e);
+    msg.textContent = /Invalid login/i.test(m) ? 'E-mail ou mot de passe incorrect.' : /already/i.test(m) ? 'Un compte existe déjà avec cet e-mail.' : /confirm/i.test(m) ? 'Confirme d\'abord ton e-mail (regarde ta boîte mail).' : m;
   }
+  $('#aGo').disabled = false;
+};
+$('#aPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aGo').click(); });
+$('#aGuest').onclick = () => { lsSet('bb_guest', 1); openLibrary(); };
+$('#aBack').onclick = () => show('vHome');
+
+async function enterTeacher() {
+  if (!U.ready) await initAuth();
+  if (!sb || U.user || lsGet('bb_guest', 0)) openLibrary(); else openAuth();
+}
+$('#goTeacher').onclick = enterTeacher;
+
+/* --- bibliothèque --- */
+const GRADS = ['linear-gradient(135deg,#ff5d73,#ff9f1c)', 'linear-gradient(135deg,#7b3ff2,#27c4e8)', 'linear-gradient(135deg,#3ddc84,#1ba5c9)', 'linear-gradient(135deg,#ff6ec7,#9b5cff)', 'linear-gradient(135deg,#ffd23f,#ff7a45)', 'linear-gradient(135deg,#4d7cff,#1b1fa8)', 'linear-gradient(135deg,#26b24b,#b6e03a)', 'linear-gradient(135deg,#1b1033,#7b3ff2)'];
+const EMOJIS = ['🎵', '🎤', '🎸', '🎧', '🎹', '🥁', '🎷', '🎺', '🪩', '🔥', '⭐', '🌈', '🇫🇷', '🎬', '🧸', '🎄', '🎃', '💃'];
+const plDur = tr => { const s = tr.reduce((a, t) => a + (t.dur || 0), 0); return Math.round(s / 60) + ' min'; };
+
+function renderNavUser() {
+  $('#lUser').innerHTML = U.user
+    ? `<span class="chip">👤 ${esc((U.user.email || '').split('@')[0])}</span> <button class="btn white sm" id="lOut">Déconnexion</button>`
+    : `<span class="chip">Mode invité</span> ${sb ? '<button class="btn white sm" id="lIn">Se connecter</button>' : ''}`;
+  const o = $('#lOut'), i = $('#lIn');
+  if (o) o.onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} U.user = null; lsSet('bb_guest', 0); openAuth(); };
+  if (i) i.onclick = () => openAuth();
 }
 
-function reveal() {
-  const t = cur(); if (!t) return;
-  H.queue = [];
-  H.phase = 'revealed';
-  H.audio.currentTime = t.start;
-  H.audio.play().catch(() => {});
-  sync();
+async function openLibrary() {
+  if (H.active) quitHost(true);
+  show('vLib'); renderNavUser();
+  $('#lGrid').innerHTML = '<p class="empty">Chargement…</p>';
+  try { await LIB.load(); } catch (e) { toast('Impossible de charger tes playlists : ' + (e.message || e)); LIB.items = []; }
+  renderLib();
 }
 
-function nextTrack() { loadTrack(H.idx + 1); }
-
-function startGame() {
-  if (!H.playlist.length) return setTab('playlist');
-  loadTrack(0);
+function renderLib() {
+  const q = $('#lSearch').value.trim().toLowerCase();
+  const list = LIB.items.filter(p => !q || p.name.toLowerCase().includes(q));
+  let ban = '';
+  const sess = lsGet('bb_session', null);
+  if (sess && Date.now() - sess.at < 6 * 3600e3) ban += `<div class="banner">🎮 Partie en cours « ${esc(sess.plName)} » (code ${esc(sess.code)})<span class="grow"></span><button class="btn green sm" id="bResume">Reprendre</button><button class="btn white sm" id="bDiscard">Abandonner</button></div>`;
+  const local = lsGet('bb_lib_guest', []);
+  if (U.user && local.length) ban += `<div class="banner">📥 Tu as ${local.length} playlist(s) enregistrée(s) sur cet appareil.<span class="grow"></span><button class="btn green sm" id="bImport">Les ajouter à mon compte</button></div>`;
+  $('#lBanners').innerHTML = ban;
+  const r = $('#bResume'), d = $('#bDiscard'), im = $('#bImport');
+  if (r) r.onclick = resumeGame;
+  if (d) d.onclick = () => { lsDel('bb_session'); renderLib(); };
+  if (im) im.onclick = async () => {
+    im.disabled = true;
+    try { for (const p of local) await LIB.save({...p, id: null}); lsDel('bb_lib_guest'); toast('Playlists importées ✅'); await LIB.load(); renderLib(); } catch (e) { toast('Import impossible : ' + (e.message || e)); im.disabled = false; }
+  };
+  $('#lGrid').innerHTML = `<button class="plnew" id="lNew"><span>＋</span>Nouvelle playlist</button>` + list.map(p => `
+    <div class="plc" data-id="${esc(p.id)}"><div class="plc-cover" style="background:${GRADS[p.color % GRADS.length]}">${esc(p.emoji)}<i>${p.tracks.length} morceau${p.tracks.length > 1 ? 'x' : ''}</i></div>
+    <div class="plc-body"><b>${esc(p.name)}</b><small>${p.tracks.length ? '≈ ' + plDur(p.tracks) + ' d\'extraits' : 'Vide pour le moment'}${p.updated ? ' · ' + new Date(p.updated).toLocaleDateString('fr-FR') : ''}</small>
+    <div class="plc-act"><button class="btn green sm" data-a="play">▶ Jouer</button><button class="ib" data-a="edit" title="Modifier">✎</button><button class="ib" data-a="dup" title="Dupliquer">⧉</button><button class="ib" data-a="del" title="Supprimer">🗑</button></div></div></div>`).join('');
+  if (!LIB.items.length) $('#lGrid').insertAdjacentHTML('beforeend', '<p class="empty" style="grid-column:1/-1">Ta bibliothèque est vide. Crée ta première playlist, c\'est parti ! 🎶</p>');
+  $('#lNew').onclick = () => openEditor({id: null, name: 'Ma nouvelle playlist', emoji: '🎵', color: rnd(GRADS.length), tracks: []});
 }
-
-function restartGame() {
-  stopAudio();
-  Object.values(H.players).forEach(p => p.score = 0);
-  H.idx = -1; H.phase = 'lobby'; H.queue = []; H.banned = new Set(); H.winner = null;
-  sync();
-}
-
-function primary() {
-  if (H.phase === 'lobby') startGame();
-  else if (H.phase === 'ready' || H.phase === 'timeup') playExtract();
-  else if (H.phase === 'revealed') nextTrack();
-}
-
-/* --- rendu écran prof --- */
-function renderGame() {
-  const stage = $('#stage'); if (!stage) return;
-  const ranking = rankList();
-  $('#hCount').textContent = ranking.filter(r => r.online).length + '/' + ranking.length;
-  $('#hCode').textContent = H.code || '-----';
-  $('#trackCount').textContent = H.idx >= 0 && H.idx < H.playlist.length ? 'Morceau ' + (H.idx + 1) + '/' + H.playlist.length : '';
-  const t = cur();
-  let html = '';
-  if (H.phase === 'lobby') {
-    html = `<div class="muted med">Rejoignez la partie sur votre téléphone</div>
-      <div class="codeBig">${esc(H.code || '…')}</div>
-      <div id="qr"></div>
-      <div class="url">${esc(H.code ? joinUrl(H.code) : '')}</div>
-      <div class="muted">${ranking.filter(r => r.online).length} joueur(s) connecté(s) · ${H.playlist.length} morceau(x)</div>
-      <div class="ctl"><button class="btn ok" data-act="start">▶ Commencer</button></div>`;
-  } else if (H.phase === 'ready') {
-    html = `<div class="muted med">Morceau ${H.idx + 1} / ${H.playlist.length}</div><div class="big">Prêts ? 🎧</div>
-      <div class="ctl"><button class="btn ok" data-act="play">▶ Lancer l'extrait</button><button class="btn ghost" data-act="reveal">Révéler</button></div>`;
-  } else if (H.phase === 'playing') {
-    html = `<div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">BUZZEZ !</div>
-      <div class="prog"><i id="prog"></i></div>
-      <div class="ctl"><button class="btn ghost" data-act="reveal">Révéler la réponse</button></div>`;
-  } else if (H.phase === 'locked') {
-    const q0 = H.queue[0], next = H.queue.slice(1).map(q => esc(H.players[q.pid].name)).join(', ');
-    html = `<div class="muted med">🔔 Buzz !</div><div class="big buzzName" id="bname">${esc(H.players[q0.pid].name)}</div>
-      <div class="prog"><i id="prog"></i></div>
-      ${next ? `<div class="muted">Ensuite : ${next}</div>` : ''}
-      <div class="ctl"><button class="btn ok" data-act="ok">✅ Bonne réponse</button><button class="btn ko" data-act="ko">❌ Faux</button></div>
-      <div class="ctl"><button class="btn ghost sm" data-act="reveal">Révéler la réponse</button></div>`;
-  } else if (H.phase === 'timeup') {
-    html = `<div class="big">⏱ Temps écoulé</div>
-      <div class="ctl"><button class="btn" data-act="play">🔁 Rejouer l'extrait</button><button class="btn ghost" data-act="reveal">Révéler</button></div>`;
-  } else if (H.phase === 'revealed') {
-    const w = H.winner ? H.players[H.winner] : null;
-    html = `<img class="cover" src="${esc(t.art)}" alt="">
-      <div class="big" style="font-size:clamp(30px,6vw,70px)">${esc(t.title)}</div>
-      <div class="med muted">${esc(t.artist)}</div>
-      ${w ? `<div class="med" style="color:var(--ok)">🎉 ${esc(w.name)} +${fmtScore(H.gain)} pt</div>` : `<div class="med muted">Personne n'a trouvé</div>`}
-      <div class="ctl"><button class="btn" data-act="next">${H.idx + 1 >= H.playlist.length ? '🏁 Terminer' : 'Morceau suivant ▶▶'}</button></div>`;
-  } else if (H.phase === 'finished') {
-    const medals = ['🥇', '🥈', '🥉'];
-    html = `<div class="big">🏁 Fin !</div>` + ranking.slice(0, 3).map((r, i) => `<div class="med">${medals[i]} ${esc(r.name)} — ${fmtScore(r.score)} pts</div>`).join('') +
-      `<div class="ctl"><button class="btn" data-act="restart">🔄 Nouvelle partie</button></div>`;
-  }
-  stage.innerHTML = html;
-  if (H.phase === 'lobby' && H.code && typeof QRCode !== 'undefined') {
-    try { new QRCode($('#qr'), {text: joinUrl(H.code), width: 220, height: 220, colorDark: '#000', colorLight: '#fff'}); } catch (e) {}
-  }
-  // classement
-  const q0 = H.queue[0];
-  $('#board').innerHTML = ranking.length ? ranking.map(r => {
-    const inQ = q0 && q0.pid === r.pid, ban = H.banned.has(r.pid);
-    return `<div class="pl ${inQ ? 'cur' : ''} ${r.online ? '' : 'off'} ${ban ? 'ban' : ''}">
-      <span class="rk">${r.rank}</span><span class="nm">${esc(r.name)}</span>${inQ ? '🔔' : ''}${ban ? '❌' : ''}<span class="sc">${fmtScore(r.score)}</span></div>`;
-  }).join('') : '<p class="muted">En attente des joueurs…</p>';
-}
-
-$('#stage').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const a = b.dataset.act;
-  if (a === 'start') startGame();
-  else if (a === 'play') playExtract();
-  else if (a === 'reveal') reveal();
-  else if (a === 'next') nextTrack();
-  else if (a === 'ok') judge(true);
-  else if (a === 'ko') judge(false);
-  else if (a === 'restart') restartGame();
+$('#lSearch').addEventListener('input', renderLib);
+$('#lGrid').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('.plc').dataset.id, pl = LIB.items.find(p => String(p.id) === id); if (!pl) return;
+  const a = b.dataset.a;
+  if (a === 'play') { if (!pl.tracks.length) { toast('Cette playlist est vide : ajoute des musiques d\'abord.'); return; } launchGame(pl); }
+  else if (a === 'edit') openEditor(JSON.parse(JSON.stringify(pl)));
+  else if (a === 'dup') { try { await LIB.save({...JSON.parse(JSON.stringify(pl)), id: null, name: pl.name + ' (copie)'}); await LIB.load(); renderLib(); toast('Playlist dupliquée'); } catch (err) { toast('Erreur : ' + (err.message || err)); } }
+  else if (a === 'del') { if (confirm('Supprimer « ' + pl.name + ' » ?')) { try { await LIB.remove(pl.id); await LIB.load(); renderLib(); } catch (err) { toast('Erreur : ' + (err.message || err)); } } }
 });
 
-document.addEventListener('keydown', e => {
-  if ($('#host').classList.contains('hidden') || !$('#modal').classList.contains('hidden')) return;
-  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if ($('#tabGame').classList.contains('hidden')) return;
-  const k = e.key.toLowerCase();
-  if (k === ' ') { e.preventDefault(); primary(); }
-  else if (k === 'v') judge(true);
-  else if (k === 'x') judge(false);
-  else if (k === 'r' && cur()) reveal();
-});
-
-setInterval(() => {
-  const t = cur(); if (!t) return;
-  const e = Math.max(0, H.audio.currentTime - t.start);
-  if (H.phase === 'playing' && e >= t.dur) { timeUp(); return; }
-  const pr = $('#prog'); if (pr) pr.style.width = Math.min(100, e / t.dur * 100) + '%';
-}, 80);
-
-/* --- onglets --- */
-function setTab(name) {
-  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  $('#tabGame').classList.toggle('hidden', name !== 'game');
-  $('#tabPlaylist').classList.toggle('hidden', name !== 'playlist');
+/* ============ ÉDITEUR DE PLAYLIST ============ */
+const E = {pl: null, dirty: false};
+function openEditor(pl) {
+  E.pl = pl; E.dirty = !pl.id;
+  show('vEdit');
+  $('#eName').value = pl.name;
+  $('#results').innerHTML = '<p class="mut" style="font-weight:700">Tape un titre ou un artiste. Chaque musique est disponible en extrait de 30 secondes, dans lequel tu choisis ton passage.</p>';
+  $('#q').value = '';
+  renderEditor();
 }
-$$('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-$('#hFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+function renderEditor() {
+  const pl = E.pl;
+  $('#eCover').style.background = GRADS[pl.color % GRADS.length]; $('#eCover').textContent = pl.emoji;
+  $('#eEmojis').innerHTML = EMOJIS.map(e => `<button data-e="${e}" class="${e === pl.emoji ? 'on' : ''}">${e}</button>`).join('');
+  $('#eGrads').innerHTML = GRADS.map((g, i) => `<button data-g="${i}" class="${i === pl.color ? 'on' : ''}" style="background:${g}"></button>`).join('');
+  $('#plCount').textContent = '(' + pl.tracks.length + ')';
+  $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
+    <div class="t"><b>${esc(t.title)}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
+    <div class="acts"><button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn white sm" data-edit="${i}">✂️</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
+    : '<p class="mut" style="font-weight:700">Aucun morceau pour le moment. Cherche une musique à gauche 👈</p>';
+  $('#eState').textContent = E.dirty ? '● Modifications non enregistrées' : '✓ Enregistré';
+}
+const markDirty = () => { E.dirty = true; $('#eState').textContent = '● Modifications non enregistrées'; };
+$('#eName').addEventListener('input', e => { E.pl.name = e.target.value; markDirty(); });
+$('#eEmojis').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) { E.pl.emoji = b.dataset.e; markDirty(); renderEditor(); } });
+$('#eGrads').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { E.pl.color = +b.dataset.g; markDirty(); renderEditor(); } });
+$('#eTracks').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, tr = E.pl.tracks;
+  const swap = (i, j) => { if (j < 0 || j >= tr.length) return; [tr[i], tr[j]] = [tr[j], tr[i]]; markDirty(); renderEditor(); };
+  if (d.up !== undefined) swap(+d.up, +d.up - 1);
+  else if (d.down !== undefined) swap(+d.down, +d.down + 1);
+  else if (d.edit !== undefined) openTrackModal(tr[+d.edit], +d.edit);
+  else if (d.del !== undefined) { tr.splice(+d.del, 1); markDirty(); renderEditor(); }
+});
+$('#shuffleBtn').onclick = () => { const t = E.pl.tracks; for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } markDirty(); renderEditor(); };
+$('#clearBtn').onclick = () => { if (E.pl.tracks.length && confirm('Vider tous les morceaux ?')) { E.pl.tracks = []; markDirty(); renderEditor(); } };
+async function savePlaylist() {
+  const pl = E.pl; pl.name = (pl.name || '').trim() || 'Ma playlist';
+  $('#eName').value = pl.name;
+  try { const saved = await LIB.save(pl); E.pl = {...saved}; E.dirty = false; renderEditor(); toast('Playlist enregistrée ✅'); return true; }
+  catch (e) { toast('Enregistrement impossible : ' + (e.message || e)); return false; }
+}
+$('#eSave').onclick = savePlaylist;
+$('#eBack').onclick = async () => { if (E.dirty && !confirm('Quitter sans enregistrer ?')) return; openLibrary(); };
+$('#ePlay').onclick = async () => {
+  if (!E.pl.tracks.length) { toast('Ajoute au moins une musique.'); return; }
+  if (E.dirty && !(await savePlaylist())) return;
+  launchGame(E.pl);
+};
 
-/* --- recherche iTunes (extraits de 30 s) --- */
-let RES = [];
-const PV = new Audio(); let pvIdx = -1;
-function itunes(term) {
+/* --- recherche (extraits officiels de 30 s, service iTunes) --- */
+function jsonp(url, params) {
   return new Promise((res, rej) => {
-    const cb = 'itcb' + Date.now() + Math.floor(Math.random() * 1000);
-    const s = document.createElement('script');
+    const cb = 'jp' + Date.now() + rnd(1000), s = document.createElement('script');
     const timer = setTimeout(() => { clean(); rej(new Error('timeout')); }, 10000);
     function clean() { clearTimeout(timer); delete window[cb]; s.remove(); }
     window[cb] = d => { clean(); res(d); };
     s.onerror = () => { clean(); rej(new Error('network')); };
-    s.src = 'https://itunes.apple.com/search?' + new URLSearchParams({term, media: 'music', entity: 'song', limit: 25, country: 'FR', callback: cb});
+    s.src = url + '?' + new URLSearchParams({...params, callback: cb});
     document.body.appendChild(s);
   });
 }
-
+const itunes = term => jsonp('https://itunes.apple.com/search', {term, media: 'music', entity: 'song', limit: 25, country: 'FR'});
+async function itunesLookup(tid) { try { const d = await jsonp('https://itunes.apple.com/lookup', {id: tid, country: 'FR'}); return d.results && d.results[0] ? d.results[0].previewUrl : null; } catch (e) { return null; } }
+let RES = []; const PV = new Audio(); let pvIdx = -1;
 $('#searchForm').addEventListener('submit', async e => {
   e.preventDefault();
   const term = $('#q').value.trim(); if (!term) return;
-  const box = $('#results');
-  box.innerHTML = '<p class="muted">Recherche…</p>';
+  const box = $('#results'); box.innerHTML = '<p class="mut" style="font-weight:700">Recherche…</p>';
   PV.pause(); pvIdx = -1;
   try {
     const d = await itunes(term);
-    RES = (d.results || []).filter(r => r.previewUrl).map(r => ({
-      title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || '').replace('100x100', '300x300'), url: r.previewUrl
-    }));
-    if (!RES.length) { box.innerHTML = '<p class="muted">Aucun résultat. Essaie avec un autre titre ou l\'artiste.</p>'; return; }
-    box.innerHTML = RES.map((r, i) => `<div class="item"><img src="${esc(r.art)}" alt=""><div class="t"><b>${esc(r.title)}</b><span class="muted">${esc(r.artist)}</span></div>
-      <div class="acts"><button class="btn ghost sm" data-pv="${i}">▶</button><button class="btn sm" data-pick="${i}">Choisir</button></div></div>`).join('');
-  } catch (err) {
-    box.innerHTML = '<p class="muted">Impossible de joindre le service de recherche. Vérifie ta connexion et réessaie.</p>';
-  }
+    RES = (d.results || []).filter(r => r.previewUrl).map(r => ({tid: r.trackId, title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || '').replace('100x100', '300x300'), url: r.previewUrl}));
+    if (!RES.length) { box.innerHTML = '<p class="mut" style="font-weight:700">Aucun résultat. Essaie un autre titre ou ajoute le nom de l\'artiste.</p>'; return; }
+    box.innerHTML = RES.map((r, i) => `<div class="item"><img src="${esc(r.art)}" alt=""><div class="t"><b>${esc(r.title)}</b><span class="mut">${esc(r.artist)}</span></div>
+      <div class="acts"><button class="btn white sm" data-pv="${i}">▶</button><button class="btn sm" data-pick="${i}">Choisir</button></div></div>`).join('');
+  } catch (err) { box.innerHTML = '<p class="mut" style="font-weight:700">Impossible de joindre le service de recherche. Vérifie ta connexion et réessaie.</p>'; }
 });
-
 $('#results').addEventListener('click', e => {
   const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]');
   if (pv) {
@@ -579,170 +817,504 @@ $('#results').addEventListener('click', e => {
     $$('[data-pv]').forEach(b => b.textContent = '▶');
     PV.src = RES[i].url; PV.play().catch(() => {}); pvIdx = i; pv.textContent = '⏸';
     PV.onended = () => { pv.textContent = '▶'; pvIdx = -1; };
-  } else if (pk) {
-    PV.pause(); pvIdx = -1;
-    openModal({...RES[+pk.dataset.pick], start: 0, dur: 10}, null);
-  }
+  } else if (pk) { PV.pause(); pvIdx = -1; openTrackModal({...RES[+pk.dataset.pick], start: 0, dur: 10}, null); }
 });
 
-/* --- éditeur d'extrait --- */
+/* --- choix de l'extrait --- */
 const M = {track: null, editIdx: null, total: 30, audio: new Audio(), timer: null};
-function openModal(track, editIdx) {
+function openTrackModal(track, editIdx) {
   M.track = {...track}; M.editIdx = editIdx; M.total = 30;
-  $('#mArt').src = track.art; $('#mTitle').value = track.title; $('#mArtist').value = track.artist;
-  $('#mStart').value = track.start; $('#mDur').value = track.dur;
+  $('#tArt').src = track.art; $('#tTitle').value = track.title; $('#tArtist').value = track.artist;
+  $('#tStart').value = track.start; $('#tDur').value = track.dur;
   M.audio.src = track.url;
-  M.audio.onloadedmetadata = () => { if (isFinite(M.audio.duration)) { M.total = Math.floor(M.audio.duration); syncModal(); } };
-  $('#mAdd').textContent = editIdx === null ? 'Ajouter' : 'Enregistrer';
-  syncModal();
-  $('#modal').classList.remove('hidden');
+  M.audio.onloadedmetadata = () => { if (isFinite(M.audio.duration)) { M.total = Math.floor(M.audio.duration); syncTrackModal(); } };
+  $('#tAdd').textContent = editIdx === null ? 'Ajouter' : 'Enregistrer';
+  syncTrackModal(); openModal('#mTrack');
 }
-function syncModal() {
-  const total = M.total;
-  const sEl = $('#mStart'), dEl = $('#mDur');
+function syncTrackModal() {
+  const total = M.total, sEl = $('#tStart'), dEl = $('#tDur');
   sEl.max = total - 2;
-  let start = Math.min(+sEl.value, total - 2);
+  const start = Math.min(+sEl.value, total - 2);
   dEl.max = total - start;
-  let dur = Math.min(+dEl.value, total - start);
+  const dur = Math.min(+dEl.value, total - start);
   sEl.value = start; dEl.value = dur;
-  $('#mStartV').textContent = fmtT(start);
-  $('#mDurV').textContent = dur + ' s  (fin : ' + fmtT(start + dur) + ')';
-  $('#mSel').style.left = (start / total * 100) + '%';
-  $('#mSel').style.width = (dur / total * 100) + '%';
+  $('#tStartV').textContent = fmtT(start);
+  $('#tDurV').textContent = dur + ' s  (fin : ' + fmtT(start + dur) + ')';
+  $('#tSel').style.left = (start / total * 100) + '%'; $('#tSel').style.width = (dur / total * 100) + '%';
 }
-$('#mStart').oninput = syncModal; $('#mDur').oninput = syncModal;
-function stopModalAudio() { M.audio.pause(); clearInterval(M.timer); $('#mTest').textContent = '▶ Tester l\'extrait'; $('#mPh').style.left = '-5px'; }
-$('#mTest').onclick = () => {
-  if (!M.audio.paused) { stopModalAudio(); return; }
-  const start = +$('#mStart').value, dur = +$('#mDur').value;
+$('#tStart').oninput = syncTrackModal; $('#tDur').oninput = syncTrackModal;
+function stopTrackAudio() { M.audio.pause(); clearInterval(M.timer); $('#tTest').textContent = '▶ Tester l\'extrait'; $('#tPh').style.left = '-5px'; }
+$('#tTest').onclick = () => {
+  if (!M.audio.paused) { stopTrackAudio(); return; }
+  const start = +$('#tStart').value, dur = +$('#tDur').value;
   M.audio.currentTime = start; M.audio.play().catch(() => {});
-  $('#mTest').textContent = '⏹ Stop';
+  $('#tTest').textContent = '⏹ Stop';
   clearInterval(M.timer);
-  M.timer = setInterval(() => {
-    const c = M.audio.currentTime;
-    $('#mPh').style.left = (c / M.total * 100) + '%';
-    if (c >= start + dur || M.audio.ended) stopModalAudio();
-  }, 50);
+  M.timer = setInterval(() => { const c = M.audio.currentTime; $('#tPh').style.left = (c / M.total * 100) + '%'; if (c >= start + dur || M.audio.ended) stopTrackAudio(); }, 50);
 };
-$('#mCancel').onclick = () => { stopModalAudio(); $('#modal').classList.add('hidden'); };
-$('#mAdd').onclick = () => {
-  stopModalAudio();
-  const t = {
-    title: $('#mTitle').value.trim() || M.track.title, artist: $('#mArtist').value.trim() || M.track.artist,
-    art: M.track.art, url: M.track.url, start: +$('#mStart').value, dur: +$('#mDur').value
+$('#tCancel').onclick = () => { stopTrackAudio(); closeModal('#mTrack'); };
+$('#tAdd').onclick = () => {
+  stopTrackAudio();
+  const t = {tid: M.track.tid, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value};
+  if (M.editIdx === null) E.pl.tracks.push(t); else E.pl.tracks[M.editIdx] = t;
+  closeModal('#mTrack'); markDirty(); renderEditor();
+  if (M.editIdx === null) toast('Ajouté à la playlist ✅');
+};
+
+/* ============ PARTIE : CÔTÉ PROF ============ */
+const H = {
+  peer: null, code: null, players: {}, base: [], tracks: [], plName: '', emoji: '🎵', idx: -1, phase: 'lobby',
+  queue: [], banned: new Set(), winner: null, gain: 0, part: '', frozen: 0, pauseWall: 0, cd: 0, cdTimer: null,
+  audio: new Audio(), retries: 0, active: false, podiumDone: false
+};
+H.audio.preload = 'auto';
+H.audio.onended = () => { if (H.phase === 'playing') timeUp(); };
+H.audio.onerror = () => {
+  const t = cur();
+  if (t && t.tid && !t._retried) { t._retried = true; itunesLookup(t.tid).then(u => { if (u) { t.url = u; H.audio.src = u; } }); }
+};
+const cur = () => (H.idx >= 0 && H.idx < H.tracks.length) ? H.tracks[H.idx] : null;
+const elapsed = () => { const t = cur(); return t ? Math.max(0, H.audio.currentTime - t.start) : 0; };
+const newPlayer = (name, av) => ({name, av: cleanAv(av), score: 0, conn: null, online: false, st: {ok: 0, ko: 0, tel: 0, best: 0, run: 0, last: -9}});
+const shuffled = a => { const t = a.map(x => ({...x})); for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+
+function launchGame(pl) {
+  H.base = JSON.parse(JSON.stringify(pl.tracks));
+  H.tracks = OPTS.shuffle ? shuffled(H.base) : H.base.map(x => ({...x}));
+  H.plName = pl.name; H.emoji = pl.emoji;
+  H.players = {}; H.idx = -1; H.phase = 'lobby'; H.queue = []; H.banned = new Set(); H.winner = null; H.podiumDone = false;
+  enterHost(newCode());
+}
+function resumeGame() {
+  const s = lsGet('bb_session', null); if (!s) return;
+  H.base = s.base; H.tracks = s.tracks; H.plName = s.plName; H.emoji = s.emoji || '🎵';
+  H.players = {};
+  for (const pid in s.players) { const p = s.players[pid]; H.players[pid] = {...newPlayer(p.name, p.av), score: p.score, st: p.st || newPlayer('', {}).st}; }
+  H.queue = []; H.banned = new Set(); H.winner = null; H.podiumDone = false;
+  let idx = s.idx, phase = s.phase;
+  if (phase === 'revealed') idx = idx + 1;
+  if (idx >= H.tracks.length || phase === 'finished') { H.idx = H.tracks.length; H.phase = 'finished'; }
+  else if (idx < 0) { H.idx = -1; H.phase = 'lobby'; }
+  else { H.idx = idx; H.phase = 'ready'; H.audio.src = H.tracks[idx].url; }
+  enterHost(s.code);
+}
+function enterHost(code) {
+  H.active = true; H.code = code; H.retries = 0;
+  show('vHost'); applyTheme(OPTS.theme);
+  $('#hSound').textContent = OPTS.sound ? '🔊' : '🔇';
+  openPeer(code); sync();
+}
+function quitHost(silent) {
+  clearInterval(H.cdTimer);
+  try { H.audio.pause(); } catch (e) {}
+  if (H.peer) { try { H.peer.destroy(); } catch (e) {} H.peer = null; }
+  H.active = false;
+}
+$('#hQuit').onclick = () => {
+  if (H.phase === 'finished') { lsDel('bb_session'); openLibrary(); return; }
+  if (confirm('Quitter la partie ? Tu pourras la reprendre depuis ta bibliothèque.')) { saveSession(); openLibrary(); }
+};
+$('#hSound').onclick = () => { OPTS.sound = !OPTS.sound; saveOpts(); $('#hSound').textContent = OPTS.sound ? '🔊' : '🔇'; };
+$('#hFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+window.addEventListener('beforeunload', e => { if (H.active && H.phase !== 'lobby' && H.phase !== 'finished') { e.preventDefault(); e.returnValue = ''; } });
+
+function openPeer(code) {
+  $('#hCodeChip').innerHTML = '';
+  const peer = new Peer(PREFIX + code);
+  H.peer = peer;
+  peer.on('open', () => { lsSet('bb_code', code); H.retries = 0; setConn(true); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      peer.destroy();
+      if (H.retries++ < 3) setTimeout(() => { if (H.active) openPeer(code); }, 2500);
+      else { H.retries = 0; H.code = newCode(); if (H.active) openPeer(H.code); sync(); }
+    } else setConn(false);
+  });
+  peer.on('disconnected', () => { setConn(false); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('connection', onHostConn);
+}
+let CONN_OK = false;
+function setConn(ok) { CONN_OK = ok; renderHeader(); }
+
+function onHostConn(c) {
+  c.on('data', d => onHostMsg(c, d));
+  c.on('close', () => { const p = c._pid && H.players[c._pid]; if (p && p.conn === c) { p.online = false; sync(); } });
+  c.on('error', () => {});
+}
+function onHostMsg(c, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    const pid = String(d.pid || '').slice(0, 40); if (!pid) return;
+    let p = H.players[pid];
+    if (!p) {
+      if (Object.keys(H.players).length >= 80) return;
+      let name = String(d.name || 'Joueur').trim().slice(0, 16) || 'Joueur';
+      const taken = Object.values(H.players).map(x => x.name.toLowerCase()), base = name; let n = 2;
+      while (taken.includes(name.toLowerCase())) name = base + ' ' + n++;
+      p = H.players[pid] = newPlayer(name, d.av);
+    } else if (d.av) p.av = cleanAv(d.av);
+    c._pid = pid; p.conn = c; p.online = true;
+    sync();
+  } else if (d.t === 'buzz' && c._pid) onBuzz(c._pid);
+  else if (d.t === 'profile' && c._pid && H.players[c._pid]) { H.players[c._pid].av = cleanAv(d.av); sync(); }
+}
+function removePlayer(pid) {
+  const p = H.players[pid]; if (!p) return;
+  try { if (p.conn && p.conn.open) { p.conn.send({t: 'kick'}); setTimeout(() => { try { p.conn.close(); } catch (e) {} }, 200); } } catch (e) {}
+  delete H.players[pid];
+  H.queue = H.queue.filter(q => q.pid !== pid); H.banned.delete(pid);
+  if (H.phase === 'locked' && !H.queue.length) resumeAfterWrong(); else sync();
+}
+
+function rankList() {
+  const arr = Object.entries(H.players).map(([pid, p]) => ({pid, name: p.name, av: p.av, score: p.score, online: p.online, st: p.st}));
+  arr.sort((a, b) => b.score - a.score || b.st.ok - a.st.ok || a.name.localeCompare(b.name));
+  arr.forEach(r => r.rank = 1 + arr.filter(x => x.score > r.score).length);
+  return arr;
+}
+function publicState(pid, ranking) {
+  const t = cur(), q0 = H.queue[0], p = H.players[pid], me = ranking.find(r => r.pid === pid);
+  const bz = q0 ? H.players[q0.pid] : null, wn = H.winner ? H.players[H.winner] : null;
+  return {
+    t: 'state', phase: H.phase, n: H.idx + 1, total: H.tracks.length, cd: H.cd, theme: OPTS.theme,
+    buzzer: bz ? bz.name : null, buzzerMe: q0 ? q0.pid === pid : false,
+    qpos: H.queue.findIndex(q => q.pid === pid), banned: H.banned.has(pid),
+    score: p.score, rank: me ? me.rank : 0, nPlayers: ranking.length,
+    winner: wn ? wn.name : null, winnerMe: H.winner === pid, gain: H.gain, part: H.part,
+    track: (H.phase === 'revealed' && t) ? {title: t.title, artist: t.artist} : null,
+    top: H.phase === 'finished' ? ranking.slice(0, 3).map(r => ({name: r.name, av: r.av, score: r.score, rank: r.rank})) : null
   };
-  if (M.editIdx === null) H.playlist.push(t); else H.playlist[M.editIdx] = t;
-  $('#modal').classList.add('hidden');
+}
+function broadcast() {
+  const ranking = rankList();
+  for (const pid in H.players) { const p = H.players[pid]; if (p.online && p.conn && p.conn.open) { try { p.conn.send(publicState(pid, ranking)); } catch (e) {} } }
+}
+function saveSession() {
+  if (!H.active) return;
+  lsSet('bb_session', {code: H.code, plName: H.plName, emoji: H.emoji, base: H.base, tracks: H.tracks, idx: H.idx, phase: H.phase, at: Date.now(),
+    players: Object.fromEntries(Object.entries(H.players).map(([k, p]) => [k, {name: p.name, av: p.av, score: p.score, st: p.st}]))});
+}
+function sync() { if (!H.active) return; renderHost(); broadcast(); saveSession(); }
+
+/* --- logique de jeu --- */
+function stopAudio() { try { H.audio.pause(); } catch (e) {} }
+function loadTrack(i) {
+  stopAudio(); clearInterval(H.cdTimer);
+  H.idx = i; H.queue = []; H.banned = new Set(); H.winner = null; H.gain = 0; H.part = '';
+  if (i >= H.tracks.length) { H.phase = 'finished'; H.podiumDone = false; setTimeout(SFX.fan, 2600); }
+  else { H.audio.src = H.tracks[i].url; H.phase = 'ready'; }
   sync();
-};
-
-/* --- playlist --- */
-function renderPlaylist() {
-  const box = $('#playlist'); if (!box) return;
-  $('#plCount').textContent = '(' + H.playlist.length + ')';
-  box.innerHTML = H.playlist.length ? H.playlist.map((t, i) => `<div class="item"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
-    <div class="t"><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
-    <div class="acts"><button class="btn ghost sm" data-up="${i}">↑</button><button class="btn ghost sm" data-down="${i}">↓</button><button class="btn ghost sm" data-edit="${i}">✂️</button><button class="btn ko sm" data-del="${i}">✕</button></div></div>`).join('')
-    : '<p class="muted">Ta playlist est vide. Cherche une musique à gauche pour commencer.</p>';
 }
-$('#playlist').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset;
-  const swap = (i, j) => { if (j < 0 || j >= H.playlist.length) return; [H.playlist[i], H.playlist[j]] = [H.playlist[j], H.playlist[i]]; sync(); };
-  if (d.up !== undefined) swap(+d.up, +d.up - 1);
-  else if (d.down !== undefined) swap(+d.down, +d.down + 1);
-  else if (d.edit !== undefined) openModal(H.playlist[+d.edit], +d.edit);
-  else if (d.del !== undefined) { H.playlist.splice(+d.del, 1); sync(); }
+function startCountdown() {
+  if (!OPTS.countdown) { playExtract(); return; }
+  clearInterval(H.cdTimer);
+  H.phase = 'countdown'; H.cd = 3; SFX.tick(); sync();
+  H.cdTimer = setInterval(() => {
+    H.cd--;
+    if (H.cd <= 0) { clearInterval(H.cdTimer); playExtract(); } else { SFX.tick(); sync(); }
+  }, 1000);
+}
+function playExtract() {
+  const t = cur(); if (!t) return;
+  const a = H.audio, go = () => { a.currentTime = t.start; a.play().catch(() => {}); };
+  H.phase = 'playing'; SFX.go();
+  if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, {once: true});
+  sync();
+}
+function timeUp() { stopAudio(); if (OPTS.autoReveal) { reveal(); return; } H.phase = 'timeup'; sync(); }
+function onBuzz(pid) {
+  const p = H.players[pid]; if (!p) return;
+  if (H.phase !== 'playing' && H.phase !== 'locked') return;
+  if (H.banned.has(pid) || H.queue.some(q => q.pid === pid)) return;
+  let el;
+  if (H.phase === 'playing') { el = elapsed(); stopAudio(); H.frozen = el; H.pauseWall = performance.now(); }
+  else el = H.frozen + (performance.now() - H.pauseWall) / 1000;
+  H.queue.push({pid, el});
+  if (H.queue.length === 1) SFX.buzz();
+  H.phase = 'locked'; sync();
+}
+function resumeAfterWrong() {
+  const t = cur();
+  if (!t) { sync(); return; }
+  if (H.audio.currentTime >= t.start + t.dur - 0.05) timeUp();
+  else { H.phase = 'playing'; H.audio.play().catch(() => {}); sync(); }
+}
+function judge(ok, part = 'both') {
+  if (H.phase !== 'locked' || !H.queue.length) return;
+  const q = H.queue.shift(), p = H.players[q.pid], t = cur();
+  if (!p) { if (!H.queue.length) resumeAfterWrong(); else sync(); return; }
+  if (ok) {
+    const frac = part === 'both' ? 1 : .5, speed = Math.max(0, 1 - q.el / t.dur);
+    const gain = round1(frac * (1 + OPTS.bonus * speed));
+    p.score = round1(p.score + gain); p.st.ok++; p.st.tel += q.el;
+    p.st.run = (p.st.last === H.idx - 1) ? p.st.run + 1 : 1; p.st.last = H.idx; p.st.best = Math.max(p.st.best, p.st.run);
+    H.winner = q.pid; H.gain = gain; H.part = part; H.queue = [];
+    SFX.ok(); reveal();
+  } else {
+    p.st.ko++;
+    if (OPTS.penalty) p.score = Math.max(0, round1(p.score - OPTS.penalty));
+    H.banned.add(q.pid); SFX.ko();
+    if (H.queue.length) { sync(); return; }
+    resumeAfterWrong();
+  }
+}
+function reveal() {
+  const t = cur(); if (!t) return;
+  clearInterval(H.cdTimer); H.queue = []; H.phase = 'revealed';
+  H.audio.currentTime = t.start; H.audio.play().catch(() => {});
+  sync();
+}
+const nextTrack = () => loadTrack(H.idx + 1);
+function startGame() {
+  if (!Object.keys(H.players).length) { toast('Attends qu\'au moins un joueur rejoigne la partie 😉'); return; }
+  if (OPTS.shuffle) H.tracks = shuffled(H.base);
+  loadTrack(0);
+}
+function replay() {
+  stopAudio(); Object.values(H.players).forEach(p => { p.score = 0; p.st = newPlayer('', {}).st; });
+  H.tracks = OPTS.shuffle ? shuffled(H.base) : H.base.map(x => ({...x}));
+  H.idx = -1; H.phase = 'lobby'; H.queue = []; H.banned = new Set(); H.winner = null; H.podiumDone = false;
+  sync();
+}
+function primary() {
+  if (H.phase === 'lobby') startGame();
+  else if (H.phase === 'ready') startCountdown();
+  else if (H.phase === 'timeup') startCountdown();
+  else if (H.phase === 'revealed') nextTrack();
+}
+
+/* --- rendu écran prof --- */
+const hintStr = s => [...s].map(ch => /[\p{L}\p{N}]/u.test(ch) ? '_' : ch).join(' ');
+const tagHTML = (pid, p) => `<div class="tag ${p.online ? '' : 'off'}"><span class="tav">${avatarSVG(p.av)}</span>${esc(p.name)}<button class="tx" data-kick="${pid}" title="Retirer">×</button></div>`;
+
+function renderHeader() {
+  $('#hLogo').innerHTML = LOGO_SM;
+  $('#hCodeChip').innerHTML = H.phase === 'lobby' ? '' : `<span class="chip"><span class="dot ${CONN_OK ? 'on' : ''}"></span>Code <b>${esc(H.code || '')}</b> · 👥 ${Object.values(H.players).filter(p => p.online).length}/${Object.keys(H.players).length}</span>`;
+}
+
+function stageHTML() {
+  const t = cur(), q0 = H.queue[0], split = OPTS.scoring === 'split';
+  switch (H.phase) {
+    case 'ready':
+      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="disc"></div><div class="big">Prêts ?</div>
+        <div class="ctl"><button class="btn green" data-act="play">▶ Lancer l'extrait</button><button class="btn dark" data-act="reveal">Passer</button></div>`;
+    case 'countdown':
+      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="cdn" id="cdn">${H.cd}</div>`;
+    case 'playing':
+      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="disc spin"></div><div class="big">BUZZEZ !</div>
+        ${OPTS.hint && t ? `<div class="hintline">${esc(hintStr(t.title))}</div>` : ''}
+        <div class="prog"><i id="prog"></i></div><div class="ctl"><button class="btn dark" data-act="reveal">Révéler la réponse</button></div>`;
+    case 'locked': {
+      const bz = H.players[q0.pid], next = H.queue.slice(1).map(q => H.players[q.pid]).filter(Boolean);
+      return `<div class="kick">🔔 Buzz !</div><div class="buzzav">${avatarSVG(bz.av)}</div><div class="big" style="color:var(--acc)">${esc(bz.name)}</div>
+        <div class="prog"><i id="prog"></i></div>
+        ${next.length ? `<div class="queue">Ensuite : ${next.map(n => `<span class="q"><span class="qa" style="width:28px;height:28px;display:inline-block">${avatarSVG(n.av)}</span>${esc(n.name)}</span>`).join('')}</div>` : ''}
+        <div class="ctl">${split
+          ? `<button class="btn green" data-act="ok" data-part="title">✅ Titre</button><button class="btn green" data-act="ok" data-part="artist">✅ Artiste</button><button class="btn green" data-act="ok" data-part="both">✅ Les deux</button><button class="btn red" data-act="ko">❌ Faux</button>`
+          : `<button class="btn green" data-act="ok" data-part="both">✅ Bonne réponse</button><button class="btn red" data-act="ko">❌ Faux</button>`}</div>
+        <div class="ctl"><button class="btn dark sm" data-act="reveal">Révéler la réponse</button></div>`;
+    }
+    case 'timeup':
+      return `<div class="big">⏱ Temps écoulé</div><div class="ctl"><button class="btn green" data-act="play">🔁 Rejouer l'extrait</button><button class="btn dark" data-act="reveal">Révéler</button></div>`;
+    case 'revealed': {
+      const w = H.winner ? H.players[H.winner] : null;
+      const lab = H.part === 'title' ? ' (titre)' : H.part === 'artist' ? ' (artiste)' : '';
+      return `<img class="cover" src="${esc(t.art)}" alt=""><div class="big" style="font-size:clamp(30px,5.5vw,68px)">${esc(t.title)}</div><div class="med" style="opacity:.85">${esc(t.artist)}</div>
+        ${w ? `<div class="winner"><span class="wa">${avatarSVG(w.av)}</span>${esc(w.name)} +${fmtScore(H.gain)} pt${lab}</div>` : `<div class="med" style="opacity:.8">Personne n'a trouvé</div>`}
+        <div class="ctl"><button class="btn green" data-act="next">${H.idx + 1 >= H.tracks.length ? '🏁 Voir le podium' : 'Morceau suivant ▶▶'}</button></div>`;
+    }
+  }
+  return '';
+}
+
+function boardHTML(ranking) {
+  const q0 = H.queue[0];
+  return ranking.length ? ranking.map(r => {
+    const inQ = q0 && q0.pid === r.pid, ban = H.banned.has(r.pid);
+    return `<div class="pl ${inQ ? 'cur' : ''} ${r.online ? '' : 'off'} ${ban ? 'ban' : ''}"><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span>${inQ ? '🔔' : ''}${ban ? '❌' : ''}
+      <span class="sc">${fmtScore(r.score)}</span><span class="adj"><button data-adj="${r.pid}" data-d="-1">−</button><button data-adj="${r.pid}" data-d="1">+</button><button data-kick="${r.pid}" title="Retirer">✕</button></span></div>`;
+  }).join('') : '<p style="opacity:.8;font-weight:700">En attente des joueurs…</p>';
+}
+
+function podiumHTML(ranking) {
+  const top = ranking.slice(0, 3), staticCls = H.podiumDone ? 'static' : '';
+  const col = (r, n) => r ? `<div class="pcol r${n}"><div class="who"><div class="pa">${avatarSVG(r.av)}</div><div class="pn">${esc(r.name)}</div><div class="ps">${fmtScore(r.score)} pts</div></div><div class="blk"><div class="badge">${n}</div></div></div>` : '';
+  const withOk = ranking.filter(r => r.st.ok > 0);
+  const aw = [];
+  if (withOk.length) {
+    const mc = [...withOk].sort((a, b) => b.st.ok - a.st.ok)[0]; aw.push(['🎯', 'Le plus de bonnes réponses', mc, mc.st.ok + ' trouvée(s)']);
+    const fast = [...withOk].sort((a, b) => a.st.tel / a.st.ok - b.st.tel / b.st.ok)[0]; aw.push(['⚡', 'Le plus rapide', fast, 'en moyenne ' + (fast.st.tel / fast.st.ok).toFixed(1).replace('.', ',') + ' s']);
+    const bs = [...withOk].sort((a, b) => b.st.best - a.st.best)[0]; if (bs.st.best >= 2) aw.push(['🔥', 'Meilleure série', bs, bs.st.best + ' d\'affilée']);
+  }
+  return `<div class="endwrap"><h2>🏆 Podium</h2>
+    <div class="podium ${staticCls}">${col(top[1], 2)}${col(top[0], 1)}${col(top[2], 3)}</div>
+    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="aa">${avatarSVG(a[2].av)}</span><div>${a[0]} ${a[1]}<small>${esc(a[2].name)} · ${a[3]}</small></div></div>`).join('')}</div>` : ''}
+    ${ranking.length > 3 ? `<div class="rest">${ranking.slice(3).map(r => `<div class="pl"><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span><span class="sc">${fmtScore(r.score)}</span></div>`).join('')}</div>` : ''}
+    <div class="ctl"><button class="btn green big" data-act="replay">🔁 Rejouer</button><button class="btn white big" data-act="library">📚 Bibliothèque</button></div></div>`;
+}
+
+function renderHost() {
+  renderHeader();
+  const main = $('#hMain'), ranking = rankList();
+  if (H.phase === 'lobby') {
+    const players = Object.entries(H.players);
+    main.innerHTML = `<div class="lobby">
+      <div class="card joinPanel"><div class="jl"><span>Rejoins sur</span><b>${esc(baseUrl().replace(/^https?:\/\//, '').replace(/index\.html$/, ''))}</b><span>ou scanne le QR code</span></div><div id="qr"></div>
+        <div class="jr"><span>Code de la partie</span><div class="pin">${esc(H.code || '…')}</div></div></div>
+      <div style="text-align:center">${LOGO}<div class="plname">${esc(H.emoji)} ${esc(H.plName)} · ${H.tracks.length} morceau${H.tracks.length > 1 ? 'x' : ''}</div></div>
+      <div class="tags">${players.length ? players.map(([pid, p]) => tagHTML(pid, p)).join('') : '<p class="wait">En attente de joueurs…</p>'}</div>
+      <div class="lobbybar"><span class="chip">👥 ${players.length} joueur${players.length > 1 ? 's' : ''}</span><button class="btn green big" data-act="start">▶ Démarrer</button></div></div>`;
+    if (H.code && typeof QRCode !== 'undefined') { try { new QRCode($('#qr'), {text: joinUrl(H.code), width: 118, height: 118, colorDark: '#1b1033', colorLight: '#ffffff'}); } catch (e) {} }
+  } else if (H.phase === 'finished') {
+    main.innerHTML = podiumHTML(ranking);
+    if (!H.podiumDone) { H.podiumDone = true; setTimeout(() => { if (H.phase === 'finished') confetti(5000); }, 3100); }
+  } else {
+    main.innerHTML = `<div class="gg"><div><section class="stage">${stageHTML()}</section><div class="hint">Raccourcis : <b>Espace</b> lancer / suivant · <b>V</b> ✅ · <b>X</b> ❌ · <b>R</b> révéler${OPTS.scoring === 'split' ? ' · <b>T</b> titre · <b>A</b> artiste' : ''}</div></div>
+      <aside class="board"><h3><span>🏆 Classement</span><span style="opacity:.75">${H.idx >= 0 ? 'Morceau ' + (H.idx + 1) + '/' + H.tracks.length : ''}</span></h3>${boardHTML(ranking)}</aside></div>`;
+  }
+}
+
+$('#hMain').addEventListener('click', e => {
+  const k = e.target.closest('[data-kick]');
+  if (k) { const p = H.players[k.dataset.kick]; if (p && confirm('Retirer ' + p.name + ' de la partie ?')) removePlayer(k.dataset.kick); return; }
+  const adj = e.target.closest('[data-adj]');
+  if (adj) { const p = H.players[adj.dataset.adj]; if (p) { p.score = Math.max(0, round1(p.score + (+adj.dataset.d))); sync(); } return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'start') startGame();
+  else if (a === 'play') startCountdown();
+  else if (a === 'reveal') reveal();
+  else if (a === 'next') nextTrack();
+  else if (a === 'ok') judge(true, b.dataset.part || 'both');
+  else if (a === 'ko') judge(false);
+  else if (a === 'replay') replay();
+  else if (a === 'library') { lsDel('bb_session'); openLibrary(); }
 });
-$('#shuffle').onclick = () => { for (let i = H.playlist.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [H.playlist[i], H.playlist[j]] = [H.playlist[j], H.playlist[i]]; } sync(); };
-$('#clearPl').onclick = () => { if (H.playlist.length && confirm('Vider toute la playlist ?')) { H.playlist = []; sync(); } };
-$('#bonusSel').onchange = e => { H.bonusMax = +e.target.value; saveHost(); };
+document.addEventListener('keydown', e => {
+  if ($('#vHost').classList.contains('hidden') || !H.active) return;
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (!$('#mOpts').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); primary(); }
+  else if (k === 'v') judge(true, 'both');
+  else if (k === 't' && OPTS.scoring === 'split') judge(true, 'title');
+  else if (k === 'a' && OPTS.scoring === 'split') judge(true, 'artist');
+  else if (k === 'x') judge(false);
+  else if (k === 'r' && cur() && ['ready', 'playing', 'timeup', 'countdown'].includes(H.phase)) reveal();
+});
+setInterval(() => {
+  if (!H.active) return;
+  const t = cur(); if (!t) return;
+  const e = Math.max(0, H.audio.currentTime - t.start);
+  if (H.phase === 'playing' && e >= t.dur) { timeUp(); return; }
+  const pr = $('#prog'); if (pr) pr.style.width = Math.min(100, e / t.dur * 100) + '%';
+}, 80);
 
-/* ============ ÉLÈVE ============ */
-const S = {peer: null, conn: null, code: '', name: '', pid: '', last: null, attempt: 0, retry: null};
+/* ============ CÔTÉ ÉLÈVE ============ */
+const S = {peer: null, conn: null, code: '', name: '', pid: '', av: null, last: null, attempt: 0, retry: null, kicked: false, prevMe: false, endDone: false};
+S.av = cleanAv(lsGet('bb_av', null) || randAv());
 
-function openStudent(code) {
-  show('student');
-  $('#sCode').value = code || '';
-  $('#sName').value = lsGet('bt_name', '');
-  if (code) setTimeout(() => $('#sName').focus(), 50);
+function openJoin(code) {
+  S.code = code; show('vJoin');
+  $('#jCode').textContent = code; $('#jName').value = lsGet('bb_name', ''); $('#jErr').textContent = '';
+  mountPicker($('#jPicker'), S.av, av => lsSet('bb_av', av));
 }
-
-$('#sGo').onclick = () => {
-  const code = $('#sCode').value.trim().toUpperCase(), name = $('#sName').value.trim();
-  if (code.length < 4) { $('#sErr').textContent = 'Entre le code affiché au tableau.'; return; }
-  if (!name) { $('#sErr').textContent = 'Entre ton prénom.'; return; }
-  S.code = code; S.name = name;
-  S.pid = lsGet('bt_pid_' + code, null) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
-  lsSet('bt_pid_' + code, S.pid); lsSet('bt_name', name);
-  $('#sJoin').classList.add('hidden'); $('#sPlay').classList.remove('hidden');
-  $('#sNameTop').textContent = name;
-  renderS();
-  connectS();
+$('#goPin').onclick = () => {
+  const c = $('#hPin').value.trim().toUpperCase();
+  if (c.length < 4) { toast('Entre le code affiché au tableau 👀'); return; }
+  openJoin(c);
 };
-$('#sName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#sGo').click(); });
-
-function setSStatus(t) { $('#sStatus').textContent = t; }
+$('#hPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#goPin').click(); });
+$('#jBack').onclick = () => show('vHome');
+$('#jGo').onclick = () => {
+  const name = $('#jName').value.trim();
+  if (!name) { $('#jErr').textContent = 'Choisis un pseudo !'; return; }
+  S.name = name; lsSet('bb_name', name); lsSet('bb_av', S.av);
+  S.pid = lsGet('bb_pid_' + S.code, null) || uid(); lsSet('bb_pid_' + S.code, S.pid);
+  S.kicked = false; S.last = null; S.endDone = false;
+  show('vPlay');
+  $('#pName').textContent = name; $('#pAv').innerHTML = avatarSVG(S.av);
+  renderP(); connectS();
+};
+$('#jName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#jGo').click(); });
 
 function connectS() {
+  if (S.kicked) return;
   clearTimeout(S.retry);
   if (S.peer) { try { S.peer.destroy(); } catch (e) {} }
   const my = ++S.attempt;
-  setSStatus('Connexion…');
+  $('#pStatus').textContent = 'Connexion…';
   const again = msg => {
-    if (my !== S.attempt) return;
+    if (my !== S.attempt || S.kicked) return;
     S.attempt++;
-    setSStatus(msg || 'Reconnexion…');
-    S.last = S.last ? {...S.last, offline: true} : null;
-    renderS();
+    $('#pStatus').textContent = msg || 'Reconnexion…';
+    S.last = S.last ? {...S.last, offline: true} : null; renderP();
     S.retry = setTimeout(connectS, 2500);
   };
   const peer = new Peer(); S.peer = peer;
   peer.on('open', () => {
     const c = peer.connect(PREFIX + S.code, {reliable: true}); S.conn = c;
-    c.on('open', () => { c.send({t: 'join', pid: S.pid, name: S.name}); setSStatus('✅ Connecté'); });
-    c.on('data', d => { if (d && d.t === 'state' && my === S.attempt) { S.last = d; renderS(); } });
+    c.on('open', () => { c.send({t: 'join', pid: S.pid, name: S.name, av: S.av}); $('#pStatus').textContent = '✅ Connecté'; });
+    c.on('data', d => {
+      if (!d || my !== S.attempt) return;
+      if (d.t === 'kick') { S.kicked = true; $('#pMsg').textContent = 'Tu as été retiré de la partie'; $('#pStatus').textContent = ''; $('#buzz').disabled = true; return; }
+      if (d.t === 'state') { S.last = d; renderP(); }
+    });
     c.on('close', () => again('Connexion perdue… reconnexion'));
     c.on('error', () => again());
     setTimeout(() => { if (!c.open) again('Partie introuvable, nouvel essai…'); }, 10000);
   });
-  peer.on('error', e => again(e.type === 'peer-unavailable' ? 'Code introuvable, vérifie le code…' : 'Reconnexion…'));
+  peer.on('error', e => again(e.type === 'peer-unavailable' ? 'Code introuvable : vérifie le code' : 'Reconnexion…'));
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
 }
-
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && S.name && !$('#sPlay').classList.contains('hidden') && !(S.conn && S.conn.open)) connectS();
+  if (!document.hidden && S.name && !$('#vPlay').classList.contains('hidden') && !S.kicked && !(S.conn && S.conn.open)) connectS();
 });
 
-function renderS() {
+function renderP() {
   const s = S.last, buzz = $('#buzz');
-  let msg = '', sub = '', can = false;
-  if (!s || s.offline) { msg = '⏳ Connexion…'; }
-  else {
-    $('#sScore').textContent = fmtScore(s.score) + ' pts · #' + s.rank + '/' + s.nPlayers;
-    switch (s.phase) {
-      case 'lobby': msg = '✅ Connecté !<br>En attente du début…'; break;
-      case 'ready': msg = '🎧 Prépare-toi…'; sub = 'Morceau ' + s.n + '/' + s.total; break;
-      case 'playing':
-        if (s.banned) msg = '❌ Raté ! Attends le prochain morceau';
-        else { msg = '🎵 Buzze dès que tu sais !'; can = true; }
-        break;
-      case 'locked':
-        if (s.buzzerMe) msg = '🔔 C\'est à toi de répondre !';
-        else if (s.qpos > 0) msg = '⏳ Tu es n°' + (s.qpos + 1) + ' dans la file';
-        else if (s.banned) msg = '❌ Raté ! Attends le prochain morceau';
-        else { msg = '🔔 ' + esc(s.buzzer) + ' répond…'; sub = 'Buzze pour te mettre en file d\'attente'; can = true; }
-        break;
-      case 'timeup': msg = '⏱ Temps écoulé'; break;
-      case 'revealed':
-        msg = s.winnerMe ? '🎉 Bravo ! +' + fmtScore(s.gain) + ' pt' : (s.winner ? '👏 ' + esc(s.winner) + ' a trouvé !' : 'Personne n\'a trouvé');
-        if (s.track) sub = esc(s.track.title) + ' — ' + esc(s.track.artist);
-        break;
-      case 'finished': msg = '🏁 Fin ! Tu es n°' + s.rank + ' sur ' + s.nPlayers; break;
+  let msg = '', sub = '', can = false, mood = '', ended = false;
+  if (s && !s.offline) {
+    if (s.theme) applyTheme(s.theme);
+    $('#pScore').textContent = fmtScore(s.score) + ' pts'; $('#pRank').textContent = '#' + s.rank + '/' + s.nPlayers;
+  }
+  if (!s || s.offline) msg = '⏳ Connexion…';
+  else switch (s.phase) {
+    case 'lobby': msg = 'Tu es dans la partie !'; sub = 'Regarde ton pseudo sur l\'écran 👀'; break;
+    case 'ready': msg = 'Prépare-toi…'; sub = 'Morceau ' + s.n + ' / ' + s.total; break;
+    case 'countdown': msg = `<span class="cd">${s.cd}</span>`; break;
+    case 'playing':
+      if (s.banned) { msg = '❌ Raté !'; sub = 'Attends le prochain morceau'; mood = 'ko'; } else { msg = 'Écoute… et buzze !'; can = true; }
+      break;
+    case 'locked':
+      if (s.buzzerMe) { msg = '🔔 À toi de répondre !'; mood = 'me'; }
+      else if (s.qpos > 0) msg = 'Tu es n°' + (s.qpos + 1) + ' dans la file';
+      else if (s.banned) { msg = '❌ Raté !'; sub = 'Attends le prochain morceau'; mood = 'ko'; }
+      else { msg = esc(s.buzzer) + ' répond…'; sub = 'Buzze pour te mettre en file d\'attente'; can = true; }
+      break;
+    case 'timeup': msg = '⏱ Temps écoulé'; break;
+    case 'revealed':
+      msg = s.winnerMe ? '🎉 Bravo ! +' + fmtScore(s.gain) + ' pt' : (s.winner ? '👏 ' + esc(s.winner) + ' a trouvé !' : 'Personne n\'a trouvé');
+      if (s.winnerMe) mood = 'me';
+      if (s.track) sub = esc(s.track.title) + ' — ' + esc(s.track.artist);
+      break;
+    case 'finished': {
+      ended = true;
+      const medal = s.rank === 1 ? '🥇' : s.rank === 2 ? '🥈' : s.rank === 3 ? '🥉' : '🏁';
+      msg = medal + ' Tu finis n°' + s.rank;
+      $('#pEnd').innerHTML = (s.top || []).map(r => `<div class="t3"><span class="ta">${avatarSVG(r.av)}</span><span>${r.rank}. ${esc(r.name)}</span><span style="margin-left:auto">${fmtScore(r.score)}</span></div>`).join('');
+      if (!S.endDone) { S.endDone = true; if (s.rank <= 3) setTimeout(() => confetti(4500), 3000); }
+      break;
     }
   }
-  $('#sMsg').innerHTML = msg; $('#sSub').innerHTML = sub;
+  if (s && s.phase !== 'finished') S.endDone = false;
+  $('#pMsg').innerHTML = msg; $('#pSub').innerHTML = sub;
   buzz.disabled = !can;
+  $('#pBuzzWrap').classList.toggle('hidden', ended); $('#pEnd').classList.toggle('hidden', !ended);
+  document.body.classList.toggle('moodme', mood === 'me'); document.body.classList.toggle('moodko', mood === 'ko');
+  const me = !!(s && s.buzzerMe);
+  if (me && !S.prevMe && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  S.prevMe = me;
 }
 $('#buzz').addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -751,6 +1323,22 @@ $('#buzz').addEventListener('pointerdown', e => {
   if (navigator.vibrate) navigator.vibrate(80);
   b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 200);
 });
+/* changer d'avatar en cours de partie */
+let tmpAv = null;
+$('#pAv').onclick = () => { tmpAv = {...S.av}; mountPicker($('#aPicker'), tmpAv); openModal('#mAvatar'); };
+$('#avCancel').onclick = () => closeModal('#mAvatar');
+$('#avOk').onclick = () => {
+  S.av = cleanAv(tmpAv); lsSet('bb_av', S.av); $('#pAv').innerHTML = avatarSVG(S.av);
+  if (S.conn && S.conn.open) S.conn.send({t: 'profile', av: S.av});
+  closeModal('#mAvatar');
+};
+
+/* ============ DÉMARRAGE ============ */
+applyTheme(OPTS.theme);
+initAuth();
+const urlCode = new URLSearchParams(location.search).get('c');
+if (urlCode) openJoin(urlCode.toUpperCase().slice(0, 5));
+else show('vHome');
 </script>
 </body>
 </html>
