@@ -83,9 +83,9 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .plc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
 .plc-body b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plc-body small{color:var(--mut);font-weight:700}
-.plc-act{display:flex;gap:6px;margin-top:6px}
-.plc-act .btn{flex:1}
-.plc-act .ib{width:38px;height:38px;border-radius:10px;background:#efeafc;font-size:16px;flex:none}
+.plc-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.plc-act .btn{flex:1 1 100%}
+.plc-act .ib{flex:1;height:38px;border-radius:10px;background:#efeafc;font-size:16px}
 .plc-act .ib:hover{background:#e0d6ff}
 .plnew{border:4px dashed rgba(255,255,255,.55);border-radius:18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:19px;background:rgba(255,255,255,.08)}
 .plnew:hover{background:rgba(255,255,255,.18)}.plnew span{font-size:48px;line-height:1}
@@ -100,7 +100,7 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .emojis button{width:38px;height:38px;border-radius:10px;background:#efeafc;font-size:20px}
 .emojis button.on,.grads button.on{outline:3px solid #7b3ff2}
 .grads button{width:38px;height:28px;border-radius:8px}
-.ecols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.ecols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.ecols{grid-template-columns:1fr}}
 .ecols h3{margin-bottom:12px}
 .search{display:flex;gap:10px;margin-bottom:14px}
@@ -108,8 +108,17 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .item img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#ddd;flex:none}
 .item .t{flex:1;min-width:0}
 .item .t b,.item .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .num{width:24px;text-align:center;color:var(--mut);font-weight:900}
+.item .num{width:32px;height:32px;border-radius:50%;background:#7b3ff2;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
+.item.vok{background:#e3f7e8}.item.vok .num{background:#26b24b}
 .acts{display:flex;gap:6px;flex:none}
+.acts.w{flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+.btn.sm.tick{background:#fff;color:#26b24b;box-shadow:0 3px 0 #bdb6d8}
+.btn.sm.tick.on{background:#26b24b;color:#fff;box-shadow:0 3px 0 #17802f}
+.vcount{font-weight:800;color:var(--mut);margin-left:auto}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pre{padding:12px 14px;border-radius:14px;background:#efeafc;font-weight:900;text-align:left;border:3px solid transparent;color:var(--ink)}
+.pre small{display:block;font-weight:700;color:var(--mut);margin-top:2px}
+.pre.on{background:#7b3ff2;color:#fff}.pre.on small{color:#e5dcff}
 /* salon + jeu (prof) */
 .htop{display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
 .htools{display:flex;gap:8px;margin-left:auto}
@@ -348,9 +357,11 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
       </div>
       <div class="card">
         <h3>📋 Morceaux <span class="mut" id="plCount"></span></h3>
-        <div class="row" style="margin-bottom:12px">
+        <div class="row" style="margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn blue sm" id="pdfBtn">📄 Télécharger le PDF</button>
           <button class="btn white sm" id="shuffleBtn">🔀 Mélanger</button>
           <button class="btn white sm" id="clearBtn">🗑 Vider</button>
+          <span class="vcount" id="eVerif"></span>
         </div>
         <div id="eTracks"></div>
       </div>
@@ -376,8 +387,12 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 <!-- ============ MODALES ============ -->
 <div id="mTrack" class="modal hidden"><div class="box">
   <div class="mrow"><img id="tArt" alt=""><div><input id="tTitle" placeholder="Titre"><input id="tArtist" placeholder="Artiste"></div></div>
-  <div class="rng"><label><span>Début de l'extrait</span><b id="tStartV"></b></label><input type="range" id="tStart" min="0" max="28" step="0.5" value="0"></div>
-  <div class="rng"><label><span>Durée de l'extrait</span><b id="tDurV"></b></label><input type="range" id="tDur" min="2" max="30" step="0.5" value="10"></div>
+  <div class="seg" id="tMode"><button data-m="auto" class="on">✨ Extrait proposé</button><button data-m="custom">✂️ Personnalisé</button></div>
+  <div id="tAuto"><div class="presets" id="tPresets"></div><p class="note" style="margin-top:8px">Clique sur une proposition : elle se joue tout de suite. Les extraits durent 30 s au maximum (ce que fournit le service de musique).</p></div>
+  <div id="tCustom" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div class="rng"><label><span>Début de l'extrait</span><b id="tStartV"></b></label><input type="range" id="tStart" min="0" max="28" step="0.5" value="0"></div>
+    <div class="rng"><label><span>Durée de l'extrait</span><b id="tDurV"></b></label><input type="range" id="tDur" min="2" max="30" step="0.5" value="10"></div>
+  </div>
   <div class="tl"><div class="sel" id="tSel"></div><div class="ph" id="tPh"></div></div>
   <div class="row" style="flex-wrap:wrap">
     <button class="btn white" id="tTest">▶ Tester l'extrait</button><span class="grow"></span>
@@ -400,6 +415,7 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* =====================================================================
    CONFIGURATION DES COMPTES (Supabase) — à remplir pour activer les comptes
@@ -689,6 +705,7 @@ function renderNavUser() {
 }
 
 async function openLibrary() {
+  stopListAudio();
   if (H.active) quitHost(true);
   show('vLib'); renderNavUser();
   $('#lGrid').innerHTML = '<p class="empty">Chargement…</p>';
@@ -715,7 +732,7 @@ function renderLib() {
   $('#lGrid').innerHTML = `<button class="plnew" id="lNew"><span>＋</span>Nouvelle playlist</button>` + list.map(p => `
     <div class="plc" data-id="${esc(p.id)}"><div class="plc-cover" style="background:${GRADS[p.color % GRADS.length]}">${esc(p.emoji)}<i>${p.tracks.length} morceau${p.tracks.length > 1 ? 'x' : ''}</i></div>
     <div class="plc-body"><b>${esc(p.name)}</b><small>${p.tracks.length ? '≈ ' + plDur(p.tracks) + ' d\'extraits' : 'Vide pour le moment'}${p.updated ? ' · ' + new Date(p.updated).toLocaleDateString('fr-FR') : ''}</small>
-    <div class="plc-act"><button class="btn green sm" data-a="play">▶ Jouer</button><button class="ib" data-a="edit" title="Modifier">✎</button><button class="ib" data-a="dup" title="Dupliquer">⧉</button><button class="ib" data-a="del" title="Supprimer">🗑</button></div></div></div>`).join('');
+    <div class="plc-act"><button class="btn green sm" data-a="play">▶ Jouer</button><button class="ib" data-a="edit" title="Modifier">✎</button><button class="ib" data-a="dup" title="Dupliquer">⧉</button><button class="ib" data-a="pdf" title="Télécharger le PDF">📄</button><button class="ib" data-a="del" title="Supprimer">🗑</button></div></div></div>`).join('');
   if (!LIB.items.length) $('#lGrid').insertAdjacentHTML('beforeend', '<p class="empty" style="grid-column:1/-1">Ta bibliothèque est vide. Crée ta première playlist, c\'est parti ! 🎶</p>');
   $('#lNew').onclick = () => openEditor({id: null, name: 'Ma nouvelle playlist', emoji: '🎵', color: rnd(GRADS.length), tracks: []});
 }
@@ -726,6 +743,7 @@ $('#lGrid').addEventListener('click', async e => {
   const a = b.dataset.a;
   if (a === 'play') { if (!pl.tracks.length) { toast('Cette playlist est vide : ajoute des musiques d\'abord.'); return; } launchGame(pl); }
   else if (a === 'edit') openEditor(JSON.parse(JSON.stringify(pl)));
+  else if (a === 'pdf') makePDF(pl);
   else if (a === 'dup') { try { await LIB.save({...JSON.parse(JSON.stringify(pl)), id: null, name: pl.name + ' (copie)'}); await LIB.load(); renderLib(); toast('Playlist dupliquée'); } catch (err) { toast('Erreur : ' + (err.message || err)); } }
   else if (a === 'del') { if (confirm('Supprimer « ' + pl.name + ' » ?')) { try { await LIB.remove(pl.id); await LIB.load(); renderLib(); } catch (err) { toast('Erreur : ' + (err.message || err)); } } }
 });
@@ -746,9 +764,12 @@ function renderEditor() {
   $('#eEmojis').innerHTML = EMOJIS.map(e => `<button data-e="${e}" class="${e === pl.emoji ? 'on' : ''}">${e}</button>`).join('');
   $('#eGrads').innerHTML = GRADS.map((g, i) => `<button data-g="${i}" class="${i === pl.color ? 'on' : ''}" style="background:${g}"></button>`).join('');
   $('#plCount').textContent = '(' + pl.tracks.length + ')';
-  $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
+  const nv = pl.tracks.filter(t => t.v).length;
+  $('#eVerif').textContent = pl.tracks.length ? '✓ ' + nv + '/' + pl.tracks.length + ' vérifiés' : '';
+  $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item ${t.v ? 'vok' : ''}"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
     <div class="t"><b>${esc(t.title)}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
-    <div class="acts"><button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn white sm" data-edit="${i}">✂️</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
+    <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn white sm" data-edit="${i}" title="Changer l'extrait">✂️</button>
+    <button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
     : '<p class="mut" style="font-weight:700">Aucun morceau pour le moment. Cherche une musique à gauche 👈</p>';
   $('#eState').textContent = E.dirty ? '● Modifications non enregistrées' : '✓ Enregistré';
 }
@@ -759,12 +780,27 @@ $('#eGrads').addEventListener('click', e => { const b = e.target.closest('[data-
 $('#eTracks').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset, tr = E.pl.tracks;
-  const swap = (i, j) => { if (j < 0 || j >= tr.length) return; [tr[i], tr[j]] = [tr[j], tr[i]]; markDirty(); renderEditor(); };
+  const swap = (i, j) => { if (j < 0 || j >= tr.length) return; stopListAudio(); [tr[i], tr[j]] = [tr[j], tr[i]]; markDirty(); renderEditor(); };
   if (d.up !== undefined) swap(+d.up, +d.up - 1);
   else if (d.down !== undefined) swap(+d.down, +d.down + 1);
-  else if (d.edit !== undefined) openTrackModal(tr[+d.edit], +d.edit);
-  else if (d.del !== undefined) { tr.splice(+d.del, 1); markDirty(); renderEditor(); }
+  else if (d.play !== undefined) playListTrack(+d.play);
+  else if (d.v !== undefined) { tr[+d.v].v = !tr[+d.v].v; markDirty(); renderEditor(); }
+  else if (d.edit !== undefined) { stopListAudio(); openTrackModal(tr[+d.edit], +d.edit); }
+  else if (d.del !== undefined) { stopListAudio(); tr.splice(+d.del, 1); markDirty(); renderEditor(); }
 });
+/* écouter l'extrait d'un morceau de la liste (pour vérifier titre et musique) */
+const LP = {a: new Audio(), idx: -1, timer: null};
+function stopListAudio() { LP.a.pause(); clearInterval(LP.timer); LP.idx = -1; }
+function playListTrack(i) {
+  const t = E.pl.tracks[i]; if (!t) return;
+  if (LP.idx === i) { stopListAudio(); renderEditor(); return; }
+  stopListAudio(); PV.pause(); pvIdx = -1;
+  LP.idx = i; LP.a.src = t.url;
+  const go = () => { LP.a.currentTime = t.start; LP.a.play().catch(() => {}); };
+  if (LP.a.readyState >= 1) go(); else LP.a.addEventListener('loadedmetadata', go, {once: true});
+  LP.timer = setInterval(() => { if (LP.a.currentTime >= t.start + t.dur || LP.a.ended) { stopListAudio(); renderEditor(); } }, 100);
+  renderEditor();
+}
 $('#shuffleBtn').onclick = () => { const t = E.pl.tracks; for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } markDirty(); renderEditor(); };
 $('#clearBtn').onclick = () => { if (E.pl.tracks.length && confirm('Vider tous les morceaux ?')) { E.pl.tracks = []; markDirty(); renderEditor(); } };
 async function savePlaylist() {
@@ -780,6 +816,66 @@ $('#ePlay').onclick = async () => {
   if (E.dirty && !(await savePlaylist())) return;
   launchGame(E.pl);
 };
+
+/* --- PDF de la playlist (ordre numéroté pour vérifier) --- */
+function pdfSafe(s) {
+  const map = {'‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '€': 'EUR', '→': '->'};
+  return [...String(s || '')].map(ch => { if (map[ch]) return map[ch]; const c = ch.codePointAt(0); return c >= 32 && c <= 255 ? ch : (c < 32 ? ' ' : '?'); }).join('');
+}
+function makePDF(pl) {
+  if (!window.jspdf) { toast('Le module PDF n\'a pas pu se charger. Vérifie ta connexion puis recharge la page.'); return; }
+  const tr = pl.tracks || [];
+  if (!tr.length) { toast('La playlist est vide : rien à imprimer.'); return; }
+  const doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'});
+  const W = 210, PH = 297, mx = 14, rowH = 13, xt = mx + 18, xe = 138, xc = W - mx - 11;
+  const name = pdfSafe(pl.name || 'Playlist');
+  const clip = (s, w, size, style) => {
+    doc.setFont('helvetica', style); doc.setFontSize(size);
+    let t = pdfSafe(s); if (doc.getTextWidth(t) <= w) return t;
+    while (t.length > 1 && doc.getTextWidth(t + '...') > w) t = t.slice(0, -1);
+    return t + '...';
+  };
+  const tableHead = y => {
+    doc.setFillColor(70, 23, 143); doc.roundedRect(mx, y, W - 2 * mx, 8, 2, 2, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    doc.text('N°', mx + 7, y + 5.4, {align: 'center'}); doc.text('TITRE / ARTISTE', xt, y + 5.4);
+    doc.text('EXTRAIT', xe, y + 5.4); doc.text('OK', xc + 3.5, y + 5.4, {align: 'center'});
+  };
+  const total = tr.reduce((a, t) => a + (t.dur || 0), 0), nv = tr.filter(t => t.v).length;
+  doc.setFillColor(70, 23, 143); doc.rect(0, 0, W, 34, 'F');
+  doc.setFillColor(255, 210, 63); doc.roundedRect(mx, 9, 15, 15, 3, 3, 'F');
+  doc.setTextColor(59, 42, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('B', mx + 7.5, 19.6, {align: 'center'});
+  doc.setTextColor(255, 255, 255); doc.setFontSize(10); doc.text('BuzzBeat  -  liste de vérification', mx + 19, 13.5);
+  doc.setFontSize(19); doc.text(clip(name, 140, 19, 'bold'), mx + 19, 22.5);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(new Date().toLocaleDateString('fr-FR'), W - mx, 13.5, {align: 'right'});
+  doc.setTextColor(27, 16, 51); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+  doc.text(tr.length + ' morceau' + (tr.length > 1 ? 'x' : '') + '  ·  ' + Math.floor(total / 60) + ' min ' + Math.round(total % 60) + ' s d\'extraits  ·  ' + nv + '/' + tr.length + ' vérifiés', mx, 41);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(110, 100, 150);
+  doc.text('Ordre de la playlist. Si l\'option « Ordre aléatoire » est activée, l\'écran indique le n° de cette liste.', mx, 45.5);
+  let y = 49; tableHead(y); y += 10;
+  tr.forEach((t, i) => {
+    if (y + rowH > PH - 16) { doc.addPage(); y = 14; tableHead(y); y += 10; }
+    if (i % 2 === 0) { doc.setFillColor(244, 240, 255); doc.rect(mx, y - 1, W - 2 * mx, rowH, 'F'); }
+    doc.setFillColor(123, 63, 242); doc.circle(mx + 7, y + 5.2, 4.4, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(String(i + 1), mx + 7, y + 6.7, {align: 'center'});
+    doc.setTextColor(27, 16, 51); doc.text(clip(t.title, xe - xt - 4, 11, 'bold'), xt, y + 4.6);
+    doc.setTextColor(110, 100, 150); doc.text(clip(t.artist, xe - xt - 4, 9.5, 'normal'), xt, y + 9.4);
+    doc.setTextColor(27, 16, 51); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(fmtT(t.start) + ' -> ' + fmtT(t.start + t.dur), xe, y + 4.6);
+    doc.setFontSize(8.5); doc.setTextColor(110, 100, 150); doc.text((t.dur || 0) + ' s', xe, y + 9.4);
+    doc.setDrawColor(70, 23, 143); doc.setLineWidth(.5); doc.roundedRect(xc, y + 1, 7, 7, 1, 1, 'S');
+    if (t.v) { doc.setDrawColor(38, 178, 75); doc.setLineWidth(1); doc.line(xc + 1.5, y + 4.8, xc + 3, y + 6.5); doc.line(xc + 3, y + 6.5, xc + 5.8, y + 2.6); }
+    y += rowH;
+  });
+  const N = doc.getNumberOfPages();
+  for (let p = 1; p <= N; p++) {
+    doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(150, 140, 180);
+    doc.text('BuzzBeat  -  ' + name, mx, PH - 8); doc.text('Page ' + p + '/' + N, W - mx, PH - 8, {align: 'right'});
+  }
+  const slug = (pl.name || 'playlist').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'playlist';
+  doc.save('playlist-' + slug + '.pdf');
+  toast('PDF téléchargé 📄');
+}
+$('#pdfBtn').onclick = () => makePDF(E.pl);
 
 /* --- recherche (extraits officiels de 30 s, service iTunes) --- */
 function jsonp(url, params) {
@@ -806,12 +902,15 @@ $('#searchForm').addEventListener('submit', async e => {
     RES = (d.results || []).filter(r => r.previewUrl).map(r => ({tid: r.trackId, title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || '').replace('100x100', '300x300'), url: r.previewUrl}));
     if (!RES.length) { box.innerHTML = '<p class="mut" style="font-weight:700">Aucun résultat. Essaie un autre titre ou ajoute le nom de l\'artiste.</p>'; return; }
     box.innerHTML = RES.map((r, i) => `<div class="item"><img src="${esc(r.art)}" alt=""><div class="t"><b>${esc(r.title)}</b><span class="mut">${esc(r.artist)}</span></div>
-      <div class="acts"><button class="btn white sm" data-pv="${i}">▶</button><button class="btn sm" data-pick="${i}">Choisir</button></div></div>`).join('');
+      <div class="acts"><button class="btn white sm" data-pv="${i}" title="Écouter">▶</button><button class="btn green sm" data-quick="${i}" title="Ajouter tout de suite avec l'extrait proposé (10 s)">＋ Rapide</button><button class="btn sm" data-pick="${i}" title="Choisir l'extrait">✂️ Extrait</button></div></div>`).join('');
   } catch (err) { box.innerHTML = '<p class="mut" style="font-weight:700">Impossible de joindre le service de recherche. Vérifie ta connexion et réessaie.</p>'; }
 });
 $('#results').addEventListener('click', e => {
-  const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]');
-  if (pv) {
+  const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]'), qk = e.target.closest('[data-quick]');
+  if (qk) {
+    const r = RES[+qk.dataset.quick];
+    E.pl.tracks.push({...r, start: 0, dur: 10, v: false}); markDirty(); renderEditor(); toast('Ajouté : ' + r.title);
+  } else if (pv) {
     const i = +pv.dataset.pv;
     if (pvIdx === i && !PV.paused) { PV.pause(); pv.textContent = '▶'; pvIdx = -1; return; }
     $$('[data-pv]').forEach(b => b.textContent = '▶');
@@ -821,15 +920,54 @@ $('#results').addEventListener('click', e => {
 });
 
 /* --- choix de l'extrait --- */
-const M = {track: null, editIdx: null, total: 30, audio: new Audio(), timer: null};
+const M = {track: null, editIdx: null, total: 30, audio: new Audio(), timer: null, mode: 'auto', preset: null};
+const PRESETS = [
+  {k: 'debut', n: '⏮ Début', f: T => [0, 10]},
+  {k: 'milieu', n: '🎯 Milieu', f: T => [Math.max(0, Math.round((T - 10) / 2)), 10]},
+  {k: 'fin', n: '⏭ Fin', f: T => [Math.max(0, T - 10), 10]},
+  {k: 'court', n: '⚡ Court (difficile)', f: T => [Math.round(T / 3), 5]},
+  {k: 'long', n: '🐢 Long (facile)', f: T => [0, Math.min(20, T)]},
+  {k: 'tout', n: '🎼 Tout l\'extrait', f: T => [0, T]}
+];
+function matchPreset() {
+  const s = +$('#tStart').value, d = +$('#tDur').value;
+  const p = PRESETS.find(p => { const [ps, pd] = p.f(M.total); return ps === s && pd === d; });
+  return p ? p.k : null;
+}
+function renderPresets() {
+  $('#tPresets').innerHTML = PRESETS.map(p => { const [s, d] = p.f(M.total); return `<button class="pre ${M.preset === p.k ? 'on' : ''}" data-p="${p.k}">${p.n}<small>${fmtT(s)} → ${fmtT(s + d)} · ${d} s</small></button>`; }).join('');
+}
+function setMode(m) {
+  M.mode = m;
+  $$('#tMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#tAuto').classList.toggle('hidden', m !== 'auto');
+  $('#tCustom').classList.toggle('hidden', m !== 'custom');
+  if (m === 'auto') { M.preset = matchPreset(); renderPresets(); }
+}
+function applyPreset(k, play) {
+  const p = PRESETS.find(x => x.k === k); if (!p) return;
+  const [s, d] = p.f(M.total);
+  $('#tStart').value = s; $('#tDur').value = d; syncTrackModal();
+  M.preset = k; renderPresets();
+  if (play) playTest();
+}
+$('#tMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+$('#tPresets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) applyPreset(b.dataset.p, true); });
 function openTrackModal(track, editIdx) {
   M.track = {...track}; M.editIdx = editIdx; M.total = 30;
   $('#tArt').src = track.art; $('#tTitle').value = track.title; $('#tArtist').value = track.artist;
   $('#tStart').value = track.start; $('#tDur').value = track.dur;
   M.audio.src = track.url;
-  M.audio.onloadedmetadata = () => { if (isFinite(M.audio.duration)) { M.total = Math.floor(M.audio.duration); syncTrackModal(); } };
+  M.audio.onloadedmetadata = () => {
+    if (!isFinite(M.audio.duration)) return;
+    M.total = Math.floor(M.audio.duration);
+    if (M.mode === 'auto' && M.preset) applyPreset(M.preset, false); else syncTrackModal();
+    if (M.mode === 'auto') { M.preset = matchPreset(); renderPresets(); }
+  };
   $('#tAdd').textContent = editIdx === null ? 'Ajouter' : 'Enregistrer';
-  syncTrackModal(); openModal('#mTrack');
+  syncTrackModal();
+  setMode(matchPreset() || editIdx === null ? 'auto' : 'custom');
+  openModal('#mTrack');
 }
 function syncTrackModal() {
   const total = M.total, sEl = $('#tStart'), dEl = $('#tDur');
@@ -842,20 +980,21 @@ function syncTrackModal() {
   $('#tDurV').textContent = dur + ' s  (fin : ' + fmtT(start + dur) + ')';
   $('#tSel').style.left = (start / total * 100) + '%'; $('#tSel').style.width = (dur / total * 100) + '%';
 }
-$('#tStart').oninput = syncTrackModal; $('#tDur').oninput = syncTrackModal;
+$('#tStart').oninput = () => { syncTrackModal(); M.preset = matchPreset(); };
+$('#tDur').oninput = () => { syncTrackModal(); M.preset = matchPreset(); };
 function stopTrackAudio() { M.audio.pause(); clearInterval(M.timer); $('#tTest').textContent = '▶ Tester l\'extrait'; $('#tPh').style.left = '-5px'; }
-$('#tTest').onclick = () => {
-  if (!M.audio.paused) { stopTrackAudio(); return; }
+function playTest() {
+  stopTrackAudio();
   const start = +$('#tStart').value, dur = +$('#tDur').value;
   M.audio.currentTime = start; M.audio.play().catch(() => {});
   $('#tTest').textContent = '⏹ Stop';
-  clearInterval(M.timer);
   M.timer = setInterval(() => { const c = M.audio.currentTime; $('#tPh').style.left = (c / M.total * 100) + '%'; if (c >= start + dur || M.audio.ended) stopTrackAudio(); }, 50);
-};
+}
+$('#tTest').onclick = () => { if (!M.audio.paused) stopTrackAudio(); else playTest(); };
 $('#tCancel').onclick = () => { stopTrackAudio(); closeModal('#mTrack'); };
 $('#tAdd').onclick = () => {
   stopTrackAudio();
-  const t = {tid: M.track.tid, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value};
+  const t = {tid: M.track.tid, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false};
   if (M.editIdx === null) E.pl.tracks.push(t); else E.pl.tracks[M.editIdx] = t;
   closeModal('#mTrack'); markDirty(); renderEditor();
   if (M.editIdx === null) toast('Ajouté à la playlist ✅');
@@ -879,7 +1018,8 @@ const newPlayer = (name, av) => ({name, av: cleanAv(av), score: 0, conn: null, o
 const shuffled = a => { const t = a.map(x => ({...x})); for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } return t; };
 
 function launchGame(pl) {
-  H.base = JSON.parse(JSON.stringify(pl.tracks));
+  stopListAudio();
+  H.base = JSON.parse(JSON.stringify(pl.tracks)).map((t, i) => ({...t, n: i + 1}));
   H.tracks = OPTS.shuffle ? shuffled(H.base) : H.base.map(x => ({...x}));
   H.plName = pl.name; H.emoji = pl.emoji;
   H.players = {}; H.idx = -1; H.phase = 'lobby'; H.queue = []; H.banned = new Set(); H.winner = null; H.podiumDone = false;
@@ -1094,14 +1234,15 @@ function renderHeader() {
 
 function stageHTML() {
   const t = cur(), q0 = H.queue[0], split = OPTS.scoring === 'split';
+  const kk = () => 'Morceau ' + (H.idx + 1) + ' / ' + H.tracks.length + (t && t.n && t.n !== H.idx + 1 ? ' · n°' + t.n + ' de ta liste' : '');
   switch (H.phase) {
     case 'ready':
-      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="disc"></div><div class="big">Prêts ?</div>
+      return `<div class="kick">${kk()}</div><div class="disc"></div><div class="big">Prêts ?</div>
         <div class="ctl"><button class="btn green" data-act="play">▶ Lancer l'extrait</button><button class="btn dark" data-act="reveal">Passer</button></div>`;
     case 'countdown':
-      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="cdn" id="cdn">${H.cd}</div>`;
+      return `<div class="kick">${kk()}</div><div class="cdn" id="cdn">${H.cd}</div>`;
     case 'playing':
-      return `<div class="kick">Morceau ${H.idx + 1} / ${H.tracks.length}</div><div class="disc spin"></div><div class="big">BUZZEZ !</div>
+      return `<div class="kick">${kk()}</div><div class="disc spin"></div><div class="big">BUZZEZ !</div>
         ${OPTS.hint && t ? `<div class="hintline">${esc(hintStr(t.title))}</div>` : ''}
         <div class="prog"><i id="prog"></i></div><div class="ctl"><button class="btn dark" data-act="reveal">Révéler la réponse</button></div>`;
     case 'locked': {
@@ -1119,7 +1260,7 @@ function stageHTML() {
     case 'revealed': {
       const w = H.winner ? H.players[H.winner] : null;
       const lab = H.part === 'title' ? ' (titre)' : H.part === 'artist' ? ' (artiste)' : '';
-      return `<img class="cover" src="${esc(t.art)}" alt=""><div class="big" style="font-size:clamp(30px,5.5vw,68px)">${esc(t.title)}</div><div class="med" style="opacity:.85">${esc(t.artist)}</div>
+      return `<div class="kick">${kk()}</div><img class="cover" src="${esc(t.art)}" alt=""><div class="big" style="font-size:clamp(30px,5.5vw,68px)">${esc(t.title)}</div><div class="med" style="opacity:.85">${esc(t.artist)}</div>
         ${w ? `<div class="winner"><span class="wa">${avatarSVG(w.av)}</span>${esc(w.name)} +${fmtScore(H.gain)} pt${lab}</div>` : `<div class="med" style="opacity:.8">Personne n'a trouvé</div>`}
         <div class="ctl"><button class="btn green" data-act="next">${H.idx + 1 >= H.tracks.length ? '🏁 Voir le podium' : 'Morceau suivant ▶▶'}</button></div>`;
     }
