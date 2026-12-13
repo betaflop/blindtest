@@ -1351,6 +1351,7 @@ function saveSession() {
 /* Les mises à jour sont regroupées (≈ 40 ms) : si 30 élèves buzzent en même temps, on redessine et on renvoie l'état une seule fois, pas 30 fois. */
 let syncTimer = null;
 function doSync() { syncTimer = null; if (!H.active) return; renderHost(); broadcast(); saveSession(); }
+setInterval(() => { if (H.active) broadcast(); }, 3000);
 function sync() { if (!H.active || syncTimer) return; syncTimer = setTimeout(doSync, 40); }
 function syncNow() { clearTimeout(syncTimer); syncTimer = null; doSync(); }
 
@@ -1677,11 +1678,12 @@ function connectS() {
   const peer = new Peer(); S.peer = peer;
   peer.on('open', () => {
     const c = peer.connect(PREFIX + S.code, {reliable: true}); S.conn = c;
-    c.on('open', () => { c.send({t: 'join', pid: S.pid, name: S.name, av: S.av}); $('#pStatus').textContent = '✅ Connecté'; });
+    c.on('open', () => { S.rx = performance.now(); S.sig = ''; c.send({t: 'join', pid: S.pid, name: S.name, av: S.av}); $('#pStatus').textContent = '✅ Connecté'; });
     c.on('data', d => {
       if (!d || my !== S.attempt) return;
+      S.rx = performance.now();
       if (d.t === 'kick') { S.kicked = true; $('#pMsg').textContent = 'Tu as été retiré de la partie'; $('#pStatus').textContent = ''; $('#buzz').disabled = true; return; }
-      if (d.t === 'state') { d._lockAt = d.lockMs > 0 ? performance.now() + d.lockMs : 0; S.last = d; renderP(); }
+      if (d.t === 'state') { const sig = JSON.stringify({...d, lockMs: 0}); if (sig === S.sig && S.last && !S.last.offline) return; S.sig = sig; d._lockAt = d.lockMs > 0 ? performance.now() + d.lockMs : 0; S.last = d; try { renderP(); } catch (e) { console.error(e); } }
     });
     c.on('close', () => again('Connexion perdue… reconnexion'));
     c.on('error', () => again());
@@ -1695,7 +1697,14 @@ function connectS() {
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
 }
 setInterval(() => { try { if (S.conn && S.conn.open && !S.kicked) S.conn.send({t: 'ping'}); } catch (e) {} }, 3000);
+/* chien de garde : le prof envoie l'état toutes les 3 s. Si le téléphone n'a rien reçu depuis 8 s, la connexion est « zombie » (morte sans erreur) : on la refait. */
+function inPlay() { return S.name && !$('#vPlay').classList.contains('hidden') && !S.kicked; }
+setInterval(() => {
+  if (!inPlay() || !S.rx) return;
+  if (performance.now() - S.rx > 8000) { S.rx = performance.now(); S.last = S.last ? {...S.last, offline: true} : null; $('#pStatus').textContent = 'Reconnexion…'; renderP(); connectS(); }
+}, 2000);
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && inPlay() && S.rx && performance.now() - S.rx > 5000) { connectS(); return; }
   if (!document.hidden && S.name && !$('#vPlay').classList.contains('hidden') && !S.kicked && !(S.conn && S.conn.open)) connectS();
 });
 
