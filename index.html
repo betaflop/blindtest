@@ -1653,7 +1653,7 @@ $('#jGo').onclick = () => {
   const name = $('#jName').value.trim();
   if (!name) { $('#jErr').textContent = 'Choisis un pseudo !'; return; }
   S.name = name; lsSet('bb_name', name); lsSet('bb_av', S.av);
-  S.pid = lsGet('bb_pid_' + S.code, null) || uid(); lsSet('bb_pid_' + S.code, S.pid);
+  S.pid = lsGet('bb_pid_' + S.code, null) || uid(); lsSet('bb_pid_' + S.code, S.pid); lsSet('bb_joined_' + S.code, Date.now());
   S.kicked = false; S.last = null; S.endDone = false;
   show('vPlay');
   $('#pName').textContent = name; $('#pAv').innerHTML = avatarSVG(S.av);
@@ -1687,7 +1687,11 @@ function connectS() {
     c.on('error', () => again());
     setTimeout(() => { if (!c.open) again('Partie introuvable, nouvel essai…'); }, 10000);
   });
-  peer.on('error', e => again(e.type === 'peer-unavailable' ? 'Code introuvable : vérifie le code' : 'Reconnexion…'));
+  peer.on('error', e => {
+    /* hoquet du serveur de mise en relation alors que la connexion directe au prof marche encore : on ne touche à rien */
+    if (S.conn && S.conn.open && e.type !== 'peer-unavailable') return;
+    again(e.type === 'peer-unavailable' ? 'Code introuvable : vérifie le code' : 'Reconnexion…');
+  });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
 }
 setInterval(() => { try { if (S.conn && S.conn.open && !S.kicked) S.conn.send({t: 'ping'}); } catch (e) {} }, 3000);
@@ -1814,12 +1818,29 @@ $('#installBtn').onclick = async () => {
   }
 })();
 
+/* écran toujours allumé (téléphones des élèves + ordinateur du prof) : un téléphone qui s'endort perd la connexion */
+let WAKE = null;
+async function keepAwake() {
+  try {
+    const inGame = !$('#vPlay').classList.contains('hidden') || !$('#vHost').classList.contains('hidden');
+    if (!inGame || document.hidden || !navigator.wakeLock || (WAKE && !WAKE.released)) return;
+    WAKE = await navigator.wakeLock.request('screen');
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+setInterval(keepAwake, 15000);
+document.addEventListener('pointerdown', keepAwake, {passive: true});
+
 /* ============ DÉMARRAGE ============ */
 applyTheme(OPTS.theme);
 initAuth();
 const urlCode = new URLSearchParams(location.search).get('c');
-if (urlCode) openJoin(urlCode.toUpperCase().slice(0, 5));
-else show('vHome');
+if (urlCode) {
+  openJoin(urlCode.toUpperCase().slice(0, 5));
+  /* page rechargée en cours de partie (ou téléphone qui a redémarré le navigateur) : on se reconnecte tout seul */
+  const was = lsGet('bb_joined_' + S.code, 0);
+  if (was && Date.now() - was < 4 * 3600e3 && $('#jName').value.trim()) $('#jGo').click();
+} else show('vHome');
 </script>
 </body>
 </html>
