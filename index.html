@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3b1a8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BuzzBeat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BuzzBeat – le blind test qui buzze</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -111,7 +118,7 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .item .num{width:32px;height:32px;border-radius:50%;background:#7b3ff2;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
 .item.vok{background:#e3f7e8}.item.vok .num{background:#26b24b}
 .acts{display:flex;gap:6px;flex:none}
-.acts.w{flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+.acts.w{flex-wrap:wrap;justify-content:flex-end;max-width:196px}
 .btn.sm.tick{background:#fff;color:#26b24b;box-shadow:0 3px 0 #bdb6d8}
 .btn.sm.tick.on{background:#26b24b;color:#fff;box-shadow:0 3px 0 #17802f}
 .vcount{font-weight:800;color:var(--mut);margin-left:auto}
@@ -248,6 +255,26 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 .pbar .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pbar .pill{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 12px}
 #pStatus{text-align:center;font-size:12px;opacity:.75}
+/* bonus, équipes */
+.bonusban{display:inline-block;background:linear-gradient(90deg,#ffb02e,#ff4fa3);color:#fff;font-weight:900;padding:8px 20px;border-radius:99px;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:bpulse 1s infinite alternate;font-size:clamp(16px,2.4vw,26px)}
+@keyframes bpulse{to{transform:scale(1.07)}}
+.bbadge{background:#ffb02e;color:#4a2f00;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px;font-weight:900}
+.btn.sm.star{background:#fff;color:#b8860b;box-shadow:0 3px 0 #bdb6d8}.btn.sm.star.on{background:#ffb02e;color:#4a2f00;box-shadow:0 3px 0 #b87400}
+.teamrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%;max-width:1200px}
+.teampanel{flex:1 1 220px;max-width:300px;background:rgba(0,0,0,.28);border-radius:18px;padding:10px;border-top:8px solid var(--tc)}
+.teampanel h4{font-weight:900;margin-bottom:8px;display:flex;justify-content:space-between;font-size:18px}
+.teampanel .tags{flex-direction:column;align-items:stretch;gap:8px}
+.tbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:900}
+.tbar .tn{width:104px;white-space:nowrap}
+.tbar .tb{flex:1;height:22px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
+.tbar .tb i{display:block;height:100%;border-radius:99px;background:var(--tc)}
+.pl.tm{border-left:6px solid var(--tc)}
+.tag.tm{border-bottom:5px solid var(--tc)}
+.pcol .pa.tmav{background:var(--tc);display:grid;place-items:center;font-size:clamp(36px,7vw,72px);padding:0}
+.teambtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.teambtns .btn{padding:18px 10px;font-size:18px}
+.teambtns .btn:last-child:nth-child(odd){grid-column:1/-1}
+#pEnd .tl2{font-weight:800;margin:4px 0}
 @media(max-width:700px){.htools .btn span{display:none}.joinPanel{align-self:stretch}}
 </style>
 </head>
@@ -263,6 +290,8 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
     <button class="btn green big" id="goPin">Entrer</button>
   </div>
   <button class="linkbtn" id="goTeacher">Tu es prof ou animateur ? Crée une partie →</button>
+  <button class="btn white" id="installBtn" style="display:none">📲 Installer l'appli</button>
+  <p id="iosHint" class="note hidden" style="color:#fff;opacity:.9;max-width:320px"></p>
 </section>
 
 <!-- ============ ÉLÈVE : REJOINDRE ============ -->
@@ -284,10 +313,11 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 <section id="vPlay" class="view hidden">
   <div style="text-align:center"><div class="logo sm"><span class="ic">♪</span>Buzz<b>Beat</b></div></div>
   <div id="pMsg"></div>
+  <div id="pTeams" class="teambtns hidden"></div>
   <div id="pBuzzWrap"><button id="buzz" disabled>BUZZ</button></div>
   <div id="pEnd" class="hidden" style="text-align:center"></div>
   <div id="pSub"></div>
-  <div class="pbar"><button class="pa" id="pAv"></button><span class="pn" id="pName"></span><span class="pill" id="pRank"></span><span class="pill" id="pScore">0</span></div>
+  <div class="pbar"><button class="pa" id="pAv"></button><span class="pn" id="pName"></span><span class="pill hidden" id="pTeam"></span><span class="pill" id="pRank"></span><span class="pill" id="pScore">0</span></div>
   <div id="pStatus"></div>
 </section>
 
@@ -566,7 +596,9 @@ function mountPicker(root, av, onChange) {
 }
 
 /* ============ OPTIONS ============ */
-const OPTS_DEF = {theme: 'neon', bonus: .5, penalty: 0, scoring: 'simple', countdown: true, shuffle: false, autoReveal: false, hint: false, sound: true};
+const OPTS_DEF = {theme: 'neon', bonus: .5, penalty: 0, scoring: 'simple', countdown: true, shuffle: false, autoReveal: false, hint: false, sound: true,
+  teams: 0, teamAssign: 'auto', teamScore: 'sum', lastBonus: false, lock: 'track', flood: true};
+const TEAMS = [{n: 'Rouges', e: '🔴', c: '#e21b3c'}, {n: 'Bleus', e: '🔵', c: '#1368ce'}, {n: 'Verts', e: '🟢', c: '#26b24b'}, {n: 'Jaunes', e: '🟡', c: '#e0a800'}];
 let OPTS = {...OPTS_DEF, ...lsGet('bb_opts', {})};
 const saveOpts = () => lsSet('bb_opts', OPTS);
 const seg = (name, list) => `<div class="seg">${list.map(([v, l]) => `<button data-o="${name}" data-v="${v}" class="${String(OPTS[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -577,6 +609,11 @@ function renderOpts() {
     <div class="opt"><label>⚡ Bonus de rapidité</label>${seg('bonus', [[0, 'Aucun'], [.5, 'Léger (+0,5 max)'], [1, 'Fort (+1 max)']])}</div>
     <div class="opt"><label>🎯 Barème</label>${seg('scoring', [['simple', '1 point'], ['split', 'Titre ½ + Artiste ½']])}</div>
     <div class="opt"><label>❌ Pénalité en cas d'erreur</label>${seg('penalty', [[0, 'Aucune'], [.5, '−0,5'], [1, '−1']])}</div>
+    <div class="opt"><label>👥 Équipes</label>${seg('teams', [[0, 'Sans équipe'], [2, '2'], [3, '3'], [4, '4']])}
+      ${OPTS.teams >= 2 ? `<small>Répartition</small>${seg('teamAssign', [['auto', 'Automatique'], ['choice', 'Choisie par les élèves']])}<small>Score d'une équipe</small>${seg('teamScore', [['sum', 'Somme des points'], ['avg', 'Moyenne par joueur']])}` : ''}</div>
+    ${tog('lastBonus', '⭐ Dernier morceau en bonus ×2', 'En plus des morceaux bonus que tu choisis dans la playlist')}
+    <div class="opt"><label>🛡 Anti-spam : après une erreur, l'élève est bloqué</label>${seg('lock', [['track', 'Tout le morceau'], [5, '5 s'], [10, '10 s']])}</div>
+    ${tog('flood', '🚫 Bloquer les buzz en rafale', 'Un élève qui martèle le bouton est mis en pause 10 s')}
     ${tog('countdown', '⏳ Compte à rebours 3-2-1', 'Avant chaque extrait')}
     ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
     ${tog('autoReveal', '🎬 Révéler automatiquement', 'Quand le temps est écoulé')}
@@ -585,11 +622,15 @@ function renderOpts() {
 }
 $('#optsBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.o) { const v = b.dataset.v; OPTS[b.dataset.o] = (b.dataset.o === 'bonus' || b.dataset.o === 'penalty') ? +v : v; if (b.dataset.o === 'theme') applyTheme(v); }
+  if (b.dataset.o) {
+    const k = b.dataset.o, v = b.dataset.v;
+    OPTS[k] = (['bonus', 'penalty', 'teams'].includes(k) || (k === 'lock' && v !== 'track')) ? +v : v;
+    if (k === 'theme') applyTheme(v);
+  }
   else if (b.dataset.t) { OPTS[b.dataset.t] = !OPTS[b.dataset.t]; if (b.dataset.t === 'sound') { $('#hSound').textContent = OPTS.sound ? '🔊' : '🔇'; } }
   else return;
   saveOpts(); renderOpts();
-  if (H.active) sync();
+  if (H.active) { normalizeTeams(); sync(); }
 });
 function openOpts() { renderOpts(); openModal('#mOpts'); }
 $('#optsOk').onclick = () => closeModal('#mOpts');
@@ -767,8 +808,8 @@ function renderEditor() {
   const nv = pl.tracks.filter(t => t.v).length;
   $('#eVerif').textContent = pl.tracks.length ? '✓ ' + nv + '/' + pl.tracks.length + ' vérifiés' : '';
   $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item ${t.v ? 'vok' : ''}"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
-    <div class="t"><b>${esc(t.title)}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
-    <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn white sm" data-edit="${i}" title="Changer l'extrait">✂️</button>
+    <div class="t"><b>${esc(t.title)}${t.b > 1 ? `<span class="bbadge">⭐ ×${t.b}</span>` : ''}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
+    <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn sm star ${t.b > 1 ? 'on' : ''}" data-b="${i}" title="Morceau bonus : cliquer pour ×2, ×3 ou retirer">${t.b > 1 ? '⭐×' + t.b : '⭐'}</button><button class="btn white sm" data-edit="${i}" title="Changer l'extrait">✂️</button>
     <button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
     : '<p class="mut" style="font-weight:700">Aucun morceau pour le moment. Cherche une musique à gauche 👈</p>';
   $('#eState').textContent = E.dirty ? '● Modifications non enregistrées' : '✓ Enregistré';
@@ -785,6 +826,7 @@ $('#eTracks').addEventListener('click', e => {
   else if (d.down !== undefined) swap(+d.down, +d.down + 1);
   else if (d.play !== undefined) playListTrack(+d.play);
   else if (d.v !== undefined) { tr[+d.v].v = !tr[+d.v].v; markDirty(); renderEditor(); }
+  else if (d.b !== undefined) { const t = tr[+d.b]; t.b = t.b > 1 ? (t.b >= 3 ? 1 : t.b + 1) : 2; markDirty(); renderEditor(); }
   else if (d.edit !== undefined) { stopListAudio(); openTrackModal(tr[+d.edit], +d.edit); }
   else if (d.del !== undefined) { stopListAudio(); tr.splice(+d.del, 1); markDirty(); renderEditor(); }
 });
@@ -858,7 +900,13 @@ function makePDF(pl) {
     if (i % 2 === 0) { doc.setFillColor(244, 240, 255); doc.rect(mx, y - 1, W - 2 * mx, rowH, 'F'); }
     doc.setFillColor(123, 63, 242); doc.circle(mx + 7, y + 5.2, 4.4, 'F');
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(String(i + 1), mx + 7, y + 6.7, {align: 'center'});
-    doc.setTextColor(27, 16, 51); doc.text(clip(t.title, xe - xt - 4, 11, 'bold'), xt, y + 4.6);
+    doc.setTextColor(27, 16, 51); doc.text(clip(t.title, xe - xt - (t.b > 1 ? 22 : 4), 11, 'bold'), xt, y + 4.6);
+    if (t.b > 1) {
+      const tw = doc.getTextWidth(clip(t.title, xe - xt - 22, 11, 'bold'));
+      doc.setFillColor(255, 176, 46); doc.roundedRect(xt + tw + 2, y + 1.2, 16, 4.8, 1.5, 1.5, 'F');
+      doc.setTextColor(74, 47, 0); doc.setFontSize(7.5); doc.text('BONUS x' + t.b, xt + tw + 10, y + 4.7, {align: 'center'});
+      doc.setFontSize(11); doc.setTextColor(27, 16, 51);
+    }
     doc.setTextColor(110, 100, 150); doc.text(clip(t.artist, xe - xt - 4, 9.5, 'normal'), xt, y + 9.4);
     doc.setTextColor(27, 16, 51); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(fmtT(t.start) + ' -> ' + fmtT(t.start + t.dur), xe, y + 4.6);
     doc.setFontSize(8.5); doc.setTextColor(110, 100, 150); doc.text((t.dur || 0) + ' s', xe, y + 9.4);
@@ -994,7 +1042,7 @@ $('#tTest').onclick = () => { if (!M.audio.paused) stopTrackAudio(); else playTe
 $('#tCancel').onclick = () => { stopTrackAudio(); closeModal('#mTrack'); };
 $('#tAdd').onclick = () => {
   stopTrackAudio();
-  const t = {tid: M.track.tid, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false};
+  const t = {tid: M.track.tid, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false, b: M.editIdx !== null ? (M.track.b || 1) : 1};
   if (M.editIdx === null) E.pl.tracks.push(t); else E.pl.tracks[M.editIdx] = t;
   closeModal('#mTrack'); markDirty(); renderEditor();
   if (M.editIdx === null) toast('Ajouté à la playlist ✅');
@@ -1014,8 +1062,38 @@ H.audio.onerror = () => {
 };
 const cur = () => (H.idx >= 0 && H.idx < H.tracks.length) ? H.tracks[H.idx] : null;
 const elapsed = () => { const t = cur(); return t ? Math.max(0, H.audio.currentTime - t.start) : 0; };
-const newPlayer = (name, av) => ({name, av: cleanAv(av), score: 0, conn: null, online: false, st: {ok: 0, ko: 0, tel: 0, best: 0, run: 0, last: -9}});
+const newPlayer = (name, av) => ({name, av: cleanAv(av), score: 0, conn: null, online: false, team: -1, lockUntil: 0, lockWhy: '', hits: [], lastBuzz: 0, st: {ok: 0, ko: 0, tel: 0, best: 0, run: 0, last: -9}});
 const shuffled = a => { const t = a.map(x => ({...x})); for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+
+/* --- équipes --- */
+const teamsOn = () => OPTS.teams >= 2;
+function autoTeam() {
+  const n = OPTS.teams, c = Array(n).fill(0);
+  Object.values(H.players).forEach(p => { if (p.team >= 0 && p.team < n) c[p.team]++; });
+  const m = Math.min(...c), cand = c.map((v, i) => v === m ? i : -1).filter(i => i >= 0);
+  return cand[rnd(cand.length)];
+}
+function normalizeTeams(force) {
+  Object.values(H.players).forEach(p => {
+    if (!teamsOn()) { p.team = -1; return; }
+    if (p.team < 0 || p.team >= OPTS.teams) p.team = (OPTS.teamAssign === 'auto' || force || H.phase !== 'lobby') ? autoTeam() : -1;
+  });
+}
+function teamStats() {
+  if (!teamsOn()) return [];
+  const arr = TEAMS.slice(0, OPTS.teams).map((t, i) => ({...t, i, size: 0, sum: 0}));
+  Object.values(H.players).forEach(p => { if (p.team >= 0 && arr[p.team]) { arr[p.team].size++; arr[p.team].sum += p.score; } });
+  arr.forEach(t => { t.score = round1(OPTS.teamScore === 'avg' ? (t.size ? t.sum / t.size : 0) : t.sum); });
+  arr.sort((a, b) => b.score - a.score || a.i - b.i);
+  arr.forEach(t => t.rank = 1 + arr.filter(x => x.score > t.score).length);
+  return arr;
+}
+/* --- morceaux bonus --- */
+function multOf() {
+  const t = cur(); if (!t) return 1;
+  if (t.b > 1) return t.b;
+  return (OPTS.lastBonus && H.tracks.length > 1 && H.idx === H.tracks.length - 1) ? 2 : 1;
+}
 
 function launchGame(pl) {
   stopListAudio();
@@ -1029,7 +1107,7 @@ function resumeGame() {
   const s = lsGet('bb_session', null); if (!s) return;
   H.base = s.base; H.tracks = s.tracks; H.plName = s.plName; H.emoji = s.emoji || '🎵';
   H.players = {};
-  for (const pid in s.players) { const p = s.players[pid]; H.players[pid] = {...newPlayer(p.name, p.av), score: p.score, st: p.st || newPlayer('', {}).st}; }
+  for (const pid in s.players) { const p = s.players[pid]; H.players[pid] = {...newPlayer(p.name, p.av), score: p.score, team: p.team ?? -1, st: p.st || newPlayer('', {}).st}; }
   H.queue = []; H.banned = new Set(); H.winner = null; H.podiumDone = false;
   let idx = s.idx, phase = s.phase;
   if (phase === 'revealed') idx = idx + 1;
@@ -1094,8 +1172,13 @@ function onHostMsg(c, d) {
       p = H.players[pid] = newPlayer(name, d.av);
     } else if (d.av) p.av = cleanAv(d.av);
     c._pid = pid; p.conn = c; p.online = true;
+    normalizeTeams();
     sync();
   } else if (d.t === 'buzz' && c._pid) onBuzz(c._pid);
+  else if (d.t === 'team' && c._pid && H.players[c._pid]) {
+    const t = d.team;
+    if (teamsOn() && H.phase === 'lobby' && Number.isInteger(t) && t >= 0 && t < OPTS.teams) { H.players[c._pid].team = t; sync(); }
+  }
   else if (d.t === 'profile' && c._pid && H.players[c._pid]) { H.players[c._pid].av = cleanAv(d.av); sync(); }
 }
 function removePlayer(pid) {
@@ -1107,7 +1190,7 @@ function removePlayer(pid) {
 }
 
 function rankList() {
-  const arr = Object.entries(H.players).map(([pid, p]) => ({pid, name: p.name, av: p.av, score: p.score, online: p.online, st: p.st}));
+  const arr = Object.entries(H.players).map(([pid, p]) => ({pid, name: p.name, av: p.av, score: p.score, online: p.online, team: p.team, st: p.st}));
   arr.sort((a, b) => b.score - a.score || b.st.ok - a.st.ok || a.name.localeCompare(b.name));
   arr.forEach(r => r.rank = 1 + arr.filter(x => x.score > r.score).length);
   return arr;
@@ -1120,7 +1203,9 @@ function publicState(pid, ranking) {
     buzzer: bz ? bz.name : null, buzzerMe: q0 ? q0.pid === pid : false,
     qpos: H.queue.findIndex(q => q.pid === pid), banned: H.banned.has(pid),
     score: p.score, rank: me ? me.rank : 0, nPlayers: ranking.length,
-    winner: wn ? wn.name : null, winnerMe: H.winner === pid, gain: H.gain, part: H.part,
+    winner: wn ? wn.name : null, winnerMe: H.winner === pid, gain: H.gain, part: H.part, mult: multOf(),
+    lockMs: Math.max(0, Math.round((p.lockUntil || 0) - performance.now())), lockWhy: p.lockWhy || '',
+    tm: teamsOn() ? {n: OPTS.teams, assign: OPTS.teamAssign, mine: p.team, list: teamStats().map(t => ({i: t.i, score: t.score, rank: t.rank, size: t.size}))} : null,
     track: (H.phase === 'revealed' && t) ? {title: t.title, artist: t.artist} : null,
     top: H.phase === 'finished' ? ranking.slice(0, 3).map(r => ({name: r.name, av: r.av, score: r.score, rank: r.rank})) : null
   };
@@ -1132,7 +1217,7 @@ function broadcast() {
 function saveSession() {
   if (!H.active) return;
   lsSet('bb_session', {code: H.code, plName: H.plName, emoji: H.emoji, base: H.base, tracks: H.tracks, idx: H.idx, phase: H.phase, at: Date.now(),
-    players: Object.fromEntries(Object.entries(H.players).map(([k, p]) => [k, {name: p.name, av: p.av, score: p.score, st: p.st}]))});
+    players: Object.fromEntries(Object.entries(H.players).map(([k, p]) => [k, {name: p.name, av: p.av, score: p.score, team: p.team, st: p.st}]))});
 }
 function sync() { if (!H.active) return; renderHost(); broadcast(); saveSession(); }
 
@@ -1140,6 +1225,7 @@ function sync() { if (!H.active) return; renderHost(); broadcast(); saveSession(
 function stopAudio() { try { H.audio.pause(); } catch (e) {} }
 function loadTrack(i) {
   stopAudio(); clearInterval(H.cdTimer);
+  Object.values(H.players).forEach(p => { if (p.lockWhy === 'err') p.lockUntil = 0; });
   H.idx = i; H.queue = []; H.banned = new Set(); H.winner = null; H.gain = 0; H.part = '';
   if (i >= H.tracks.length) { H.phase = 'finished'; H.podiumDone = false; setTimeout(SFX.fan, 2600); }
   else { H.audio.src = H.tracks[i].url; H.phase = 'ready'; }
@@ -1164,7 +1250,15 @@ function playExtract() {
 function timeUp() { stopAudio(); if (OPTS.autoReveal) { reveal(); return; } H.phase = 'timeup'; sync(); }
 function onBuzz(pid) {
   const p = H.players[pid]; if (!p) return;
+  const now = performance.now();
+  if (OPTS.flood) {   // anti-spam : trop de buzz d'un coup = pause de 10 s
+    p.hits = (p.hits || []).filter(t => now - t < 2500); p.hits.push(now);
+    if (p.hits.length > 10) { p.lockUntil = now + 10000; p.lockWhy = 'flood'; p.hits = []; sync(); return; }
+  }
+  if (now < (p.lockUntil || 0)) return;
+  if (now - (p.lastBuzz || 0) < 250) return;
   if (H.phase !== 'playing' && H.phase !== 'locked') return;
+  p.lastBuzz = now;
   if (H.banned.has(pid) || H.queue.some(q => q.pid === pid)) return;
   let el;
   if (H.phase === 'playing') { el = elapsed(); stopAudio(); H.frozen = el; H.pauseWall = performance.now(); }
@@ -1185,7 +1279,7 @@ function judge(ok, part = 'both') {
   if (!p) { if (!H.queue.length) resumeAfterWrong(); else sync(); return; }
   if (ok) {
     const frac = part === 'both' ? 1 : .5, speed = Math.max(0, 1 - q.el / t.dur);
-    const gain = round1(frac * (1 + OPTS.bonus * speed));
+    const gain = round1(frac * (1 + OPTS.bonus * speed) * multOf());
     p.score = round1(p.score + gain); p.st.ok++; p.st.tel += q.el;
     p.st.run = (p.st.last === H.idx - 1) ? p.st.run + 1 : 1; p.st.last = H.idx; p.st.best = Math.max(p.st.best, p.st.run);
     H.winner = q.pid; H.gain = gain; H.part = part; H.queue = [];
@@ -1193,7 +1287,9 @@ function judge(ok, part = 'both') {
   } else {
     p.st.ko++;
     if (OPTS.penalty) p.score = Math.max(0, round1(p.score - OPTS.penalty));
-    H.banned.add(q.pid); SFX.ko();
+    if (OPTS.lock === 'track') H.banned.add(q.pid);
+    else { p.lockUntil = performance.now() + OPTS.lock * 1000; p.lockWhy = 'err'; }
+    SFX.ko();
     if (H.queue.length) { sync(); return; }
     resumeAfterWrong();
   }
@@ -1208,6 +1304,7 @@ const nextTrack = () => loadTrack(H.idx + 1);
 function startGame() {
   if (!Object.keys(H.players).length) { toast('Attends qu\'au moins un joueur rejoigne la partie 😉'); return; }
   if (OPTS.shuffle) H.tracks = shuffled(H.base);
+  normalizeTeams(true);
   loadTrack(0);
 }
 function replay() {
@@ -1225,7 +1322,7 @@ function primary() {
 
 /* --- rendu écran prof --- */
 const hintStr = s => [...s].map(ch => /[\p{L}\p{N}]/u.test(ch) ? '_' : ch).join(' ');
-const tagHTML = (pid, p) => `<div class="tag ${p.online ? '' : 'off'}"><span class="tav">${avatarSVG(p.av)}</span>${esc(p.name)}<button class="tx" data-kick="${pid}" title="Retirer">×</button></div>`;
+const tagHTML = (pid, p) => `<div class="tag ${p.online ? '' : 'off'} ${p.team >= 0 && TEAMS[p.team] ? 'tm' : ''}" style="--tc:${p.team >= 0 && TEAMS[p.team] ? TEAMS[p.team].c : 'transparent'}"><span class="tav">${avatarSVG(p.av)}</span>${esc(p.name)}<button class="tx" data-kick="${pid}" title="Retirer">×</button></div>`;
 
 function renderHeader() {
   $('#hLogo').innerHTML = LOGO_SM;
@@ -1235,19 +1332,20 @@ function renderHeader() {
 function stageHTML() {
   const t = cur(), q0 = H.queue[0], split = OPTS.scoring === 'split';
   const kk = () => 'Morceau ' + (H.idx + 1) + ' / ' + H.tracks.length + (t && t.n && t.n !== H.idx + 1 ? ' · n°' + t.n + ' de ta liste' : '');
+  const mult = multOf(), bb = mult > 1 ? `<div class="bonusban">⭐ Morceau bonus ×${mult}</div>` : '';
   switch (H.phase) {
     case 'ready':
-      return `<div class="kick">${kk()}</div><div class="disc"></div><div class="big">Prêts ?</div>
+      return `<div class="kick">${kk()}</div>${bb}<div class="disc"></div><div class="big">Prêts ?</div>
         <div class="ctl"><button class="btn green" data-act="play">▶ Lancer l'extrait</button><button class="btn dark" data-act="reveal">Passer</button></div>`;
     case 'countdown':
-      return `<div class="kick">${kk()}</div><div class="cdn" id="cdn">${H.cd}</div>`;
+      return `<div class="kick">${kk()}</div>${bb}<div class="cdn" id="cdn">${H.cd}</div>`;
     case 'playing':
-      return `<div class="kick">${kk()}</div><div class="disc spin"></div><div class="big">BUZZEZ !</div>
+      return `<div class="kick">${kk()}</div>${bb}<div class="disc spin"></div><div class="big">BUZZEZ !</div>
         ${OPTS.hint && t ? `<div class="hintline">${esc(hintStr(t.title))}</div>` : ''}
         <div class="prog"><i id="prog"></i></div><div class="ctl"><button class="btn dark" data-act="reveal">Révéler la réponse</button></div>`;
     case 'locked': {
       const bz = H.players[q0.pid], next = H.queue.slice(1).map(q => H.players[q.pid]).filter(Boolean);
-      return `<div class="kick">🔔 Buzz !</div><div class="buzzav">${avatarSVG(bz.av)}</div><div class="big" style="color:var(--acc)">${esc(bz.name)}</div>
+      return `<div class="kick">🔔 Buzz !</div>${bb}<div class="buzzav">${avatarSVG(bz.av)}</div><div class="big" style="color:var(--acc)">${esc(bz.name)}</div>
         <div class="prog"><i id="prog"></i></div>
         ${next.length ? `<div class="queue">Ensuite : ${next.map(n => `<span class="q"><span class="qa" style="width:28px;height:28px;display:inline-block">${avatarSVG(n.av)}</span>${esc(n.name)}</span>`).join('')}</div>` : ''}
         <div class="ctl">${split
@@ -1261,7 +1359,7 @@ function stageHTML() {
       const w = H.winner ? H.players[H.winner] : null;
       const lab = H.part === 'title' ? ' (titre)' : H.part === 'artist' ? ' (artiste)' : '';
       return `<div class="kick">${kk()}</div><img class="cover" src="${esc(t.art)}" alt=""><div class="big" style="font-size:clamp(30px,5.5vw,68px)">${esc(t.title)}</div><div class="med" style="opacity:.85">${esc(t.artist)}</div>
-        ${w ? `<div class="winner"><span class="wa">${avatarSVG(w.av)}</span>${esc(w.name)} +${fmtScore(H.gain)} pt${lab}</div>` : `<div class="med" style="opacity:.8">Personne n'a trouvé</div>`}
+        ${w ? `<div class="winner"><span class="wa">${avatarSVG(w.av)}</span>${esc(w.name)} +${fmtScore(H.gain)} pt${lab}${mult > 1 ? ' ⭐×' + mult : ''}</div>` : `<div class="med" style="opacity:.8">Personne n'a trouvé</div>`}
         <div class="ctl"><button class="btn green" data-act="next">${H.idx + 1 >= H.tracks.length ? '🏁 Voir le podium' : 'Morceau suivant ▶▶'}</button></div>`;
     }
   }
@@ -1269,12 +1367,18 @@ function stageHTML() {
 }
 
 function boardHTML(ranking) {
-  const q0 = H.queue[0];
-  return ranking.length ? ranking.map(r => {
-    const inQ = q0 && q0.pid === r.pid, ban = H.banned.has(r.pid);
-    return `<div class="pl ${inQ ? 'cur' : ''} ${r.online ? '' : 'off'} ${ban ? 'ban' : ''}"><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span>${inQ ? '🔔' : ''}${ban ? '❌' : ''}
+  const q0 = H.queue[0], now = performance.now();
+  let tb = '';
+  if (teamsOn()) {
+    const ts = teamStats(), max = Math.max(1, ...ts.map(t => t.score));
+    tb = `<div style="margin-bottom:12px">${ts.map(t => `<div class="tbar" style="--tc:${t.c}"><span class="tn">${t.e} ${t.n}</span><span class="tb"><i style="width:${Math.max(5, t.score / max * 100)}%"></i></span><span>${fmtScore(t.score)}</span></div>`).join('')}</div>`;
+  }
+  return tb + (ranking.length ? ranking.map(r => {
+    const inQ = q0 && q0.pid === r.pid, ban = H.banned.has(r.pid), lk = (H.players[r.pid].lockUntil || 0) > now;
+    const tm = r.team >= 0 && TEAMS[r.team];
+    return `<div class="pl ${inQ ? 'cur' : ''} ${r.online ? '' : 'off'} ${ban ? 'ban' : ''} ${tm ? 'tm' : ''}" ${tm ? `style="--tc:${TEAMS[r.team].c}"` : ''}><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span>${inQ ? '🔔' : ''}${ban ? '❌' : ''}${lk ? '⏳' : ''}
       <span class="sc">${fmtScore(r.score)}</span><span class="adj"><button data-adj="${r.pid}" data-d="-1">−</button><button data-adj="${r.pid}" data-d="1">+</button><button data-kick="${r.pid}" title="Retirer">✕</button></span></div>`;
-  }).join('') : '<p style="opacity:.8;font-weight:700">En attente des joueurs…</p>';
+  }).join('') : '<p style="opacity:.8;font-weight:700">En attente des joueurs…</p>');
 }
 
 function podiumHTML(ranking) {
@@ -1287,11 +1391,31 @@ function podiumHTML(ranking) {
     const fast = [...withOk].sort((a, b) => a.st.tel / a.st.ok - b.st.tel / b.st.ok)[0]; aw.push(['⚡', 'Le plus rapide', fast, 'en moyenne ' + (fast.st.tel / fast.st.ok).toFixed(1).replace('.', ',') + ' s']);
     const bs = [...withOk].sort((a, b) => b.st.best - a.st.best)[0]; if (bs.st.best >= 2) aw.push(['🔥', 'Meilleure série', bs, bs.st.best + ' d\'affilée']);
   }
+  const tcol = (t, n) => t ? `<div class="pcol r${n}"><div class="who"><div class="pa tmav" style="--tc:${t.c}">${t.e}</div><div class="pn">Les ${t.n}</div><div class="ps">${fmtScore(t.score)} pts · ${t.size} joueur${t.size > 1 ? 's' : ''}</div></div><div class="blk"><div class="badge">${n}</div></div></div>` : '';
+  const ts = teamStats();
+  const stars = ranking.slice(0, 5).map(r => `<div class="pl ${r.team >= 0 ? 'tm' : ''}" ${r.team >= 0 && TEAMS[r.team] ? `style="--tc:${TEAMS[r.team].c}"` : ''}><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span><span class="sc">${fmtScore(r.score)}</span></div>`).join('');
+  if (teamsOn()) {
+    return `<div class="endwrap"><h2>🏆 Podium des équipes</h2>
+    <div class="podium ${staticCls}">${tcol(ts[1], 2)}${tcol(ts[0], 1)}${tcol(ts[2], 3)}</div>
+    <h3 style="margin-top:6px">⭐ Meilleurs joueurs</h3><div class="rest">${stars}</div>
+    ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="aa">${avatarSVG(a[2].av)}</span><div>${a[0]} ${a[1]}<small>${esc(a[2].name)} · ${a[3]}</small></div></div>`).join('')}</div>` : ''}
+    <div class="ctl"><button class="btn green big" data-act="replay">🔁 Rejouer</button><button class="btn white big" data-act="library">📚 Bibliothèque</button></div></div>`;
+  }
   return `<div class="endwrap"><h2>🏆 Podium</h2>
     <div class="podium ${staticCls}">${col(top[1], 2)}${col(top[0], 1)}${col(top[2], 3)}</div>
     ${aw.length ? `<div class="awards">${aw.map(a => `<div class="award"><span class="aa">${avatarSVG(a[2].av)}</span><div>${a[0]} ${a[1]}<small>${esc(a[2].name)} · ${a[3]}</small></div></div>`).join('')}</div>` : ''}
     ${ranking.length > 3 ? `<div class="rest">${ranking.slice(3).map(r => `<div class="pl"><span class="rk">${r.rank}</span><span class="pav">${avatarSVG(r.av)}</span><span class="nm">${esc(r.name)}</span><span class="sc">${fmtScore(r.score)}</span></div>`).join('')}</div>` : ''}
     <div class="ctl"><button class="btn green big" data-act="replay">🔁 Rejouer</button><button class="btn white big" data-act="library">📚 Bibliothèque</button></div></div>`;
+}
+
+function lobbyPlayersHTML(players) {
+  if (!players.length) return '<div class="tags"><p class="wait">En attente de joueurs…</p></div>';
+  if (!teamsOn()) return `<div class="tags">${players.map(([pid, p]) => tagHTML(pid, p)).join('')}</div>`;
+  const pending = players.filter(([_, p]) => p.team < 0 || !TEAMS[p.team]);
+  return `<div class="teamrow">${TEAMS.slice(0, OPTS.teams).map((t, i) => {
+    const mem = players.filter(([_, p]) => p.team === i);
+    return `<div class="teampanel" style="--tc:${t.c}"><h4><span>${t.e} Les ${t.n}</span><span>${mem.length}</span></h4><div class="tags">${mem.map(([pid, p]) => tagHTML(pid, p)).join('') || '<span style="opacity:.6;font-weight:700">—</span>'}</div></div>`;
+  }).join('')}</div>` + (pending.length ? `<div class="kick">Pas encore d'équipe :</div><div class="tags">${pending.map(([pid, p]) => tagHTML(pid, p)).join('')}</div>` : '');
 }
 
 function renderHost() {
@@ -1303,7 +1427,7 @@ function renderHost() {
       <div class="card joinPanel"><div class="jl"><span>Rejoins sur</span><b>${esc(baseUrl().replace(/^https?:\/\//, '').replace(/index\.html$/, ''))}</b><span>ou scanne le QR code</span></div><div id="qr"></div>
         <div class="jr"><span>Code de la partie</span><div class="pin">${esc(H.code || '…')}</div></div></div>
       <div style="text-align:center">${LOGO}<div class="plname">${esc(H.emoji)} ${esc(H.plName)} · ${H.tracks.length} morceau${H.tracks.length > 1 ? 'x' : ''}</div></div>
-      <div class="tags">${players.length ? players.map(([pid, p]) => tagHTML(pid, p)).join('') : '<p class="wait">En attente de joueurs…</p>'}</div>
+      ${lobbyPlayersHTML(players)}
       <div class="lobbybar"><span class="chip">👥 ${players.length} joueur${players.length > 1 ? 's' : ''}</span><button class="btn green big" data-act="start">▶ Démarrer</button></div></div>`;
     if (H.code && typeof QRCode !== 'undefined') { try { new QRCode($('#qr'), {text: joinUrl(H.code), width: 118, height: 118, colorDark: '#1b1033', colorLight: '#ffffff'}); } catch (e) {} }
   } else if (H.phase === 'finished') {
@@ -1399,7 +1523,7 @@ function connectS() {
     c.on('data', d => {
       if (!d || my !== S.attempt) return;
       if (d.t === 'kick') { S.kicked = true; $('#pMsg').textContent = 'Tu as été retiré de la partie'; $('#pStatus').textContent = ''; $('#buzz').disabled = true; return; }
-      if (d.t === 'state') { S.last = d; renderP(); }
+      if (d.t === 'state') { d._lockAt = d.lockMs > 0 ? performance.now() + d.lockMs : 0; S.last = d; renderP(); }
     });
     c.on('close', () => again('Connexion perdue… reconnexion'));
     c.on('error', () => again());
@@ -1412,25 +1536,44 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && S.name && !$('#vPlay').classList.contains('hidden') && !S.kicked && !(S.conn && S.conn.open)) connectS();
 });
 
+/* blocage temporaire (anti-spam) : le prof envoie la durée restante, le téléphone décompte lui-même */
+let lockTimer = null;
 function renderP() {
   const s = S.last, buzz = $('#buzz');
-  let msg = '', sub = '', can = false, mood = '', ended = false;
+  let msg = '', sub = '', can = false, mood = '', ended = false, pickTeam = false;
   if (s && !s.offline) {
     if (s.theme) applyTheme(s.theme);
     $('#pScore').textContent = fmtScore(s.score) + ' pts'; $('#pRank').textContent = '#' + s.rank + '/' + s.nPlayers;
+    if (s.lockMs > 0) { if (!s._lockAt) s._lockAt = performance.now() + s.lockMs; } else s._lockAt = 0;
   }
+  const lockLeft = s && s._lockAt ? Math.max(0, Math.ceil((s._lockAt - performance.now()) / 1000)) : 0;
+  const teamPill = $('#pTeam');
+  if (s && s.tm && s.tm.mine >= 0 && TEAMS[s.tm.mine]) {
+    const T = TEAMS[s.tm.mine]; teamPill.textContent = T.e + ' ' + T.n; teamPill.style.background = T.c; teamPill.classList.remove('hidden');
+  } else teamPill.classList.add('hidden');
+  const bonusTxt = s && s.mult > 1 ? ' ⭐ Bonus ×' + s.mult : '';
+  const lockMsg = () => s.lockWhy === 'flood' ? '🚫 Trop de buzz ! Pause de ' + lockLeft + ' s' : '⏳ Raté ! Bloqué ' + lockLeft + ' s';
   if (!s || s.offline) msg = '⏳ Connexion…';
   else switch (s.phase) {
-    case 'lobby': msg = 'Tu es dans la partie !'; sub = 'Regarde ton pseudo sur l\'écran 👀'; break;
-    case 'ready': msg = 'Prépare-toi…'; sub = 'Morceau ' + s.n + ' / ' + s.total; break;
-    case 'countdown': msg = `<span class="cd">${s.cd}</span>`; break;
+    case 'lobby':
+      if (s.tm && s.tm.assign === 'choice') {
+        pickTeam = true; msg = s.tm.mine >= 0 ? 'Tu peux changer d\'équipe' : 'Choisis ton équipe !';
+        $('#pTeams').innerHTML = TEAMS.slice(0, s.tm.n).map((t, i) => `<button class="btn" data-team="${i}" style="background:${t.c};color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);${s.tm.mine === i ? 'outline:4px solid #fff' : ''}">${t.e} ${t.n}</button>`).join('');
+      } else if (s.tm) { msg = s.tm.mine >= 0 && TEAMS[s.tm.mine] ? 'Tu es chez les ' + TEAMS[s.tm.mine].n + ' !' : 'Tu es dans la partie !'; sub = 'Regarde ton pseudo sur l\'écran 👀'; }
+      else { msg = 'Tu es dans la partie !'; sub = 'Regarde ton pseudo sur l\'écran 👀'; }
+      break;
+    case 'ready': msg = 'Prépare-toi…'; sub = 'Morceau ' + s.n + ' / ' + s.total + bonusTxt; break;
+    case 'countdown': msg = `<span class="cd">${s.cd}</span>`; sub = bonusTxt.trim(); break;
     case 'playing':
-      if (s.banned) { msg = '❌ Raté !'; sub = 'Attends le prochain morceau'; mood = 'ko'; } else { msg = 'Écoute… et buzze !'; can = true; }
+      if (s.banned) { msg = '❌ Raté !'; sub = 'Attends le prochain morceau'; mood = 'ko'; }
+      else if (lockLeft > 0) { msg = lockMsg(); mood = 'ko'; }
+      else { msg = 'Écoute… et buzze !'; sub = bonusTxt.trim(); can = true; }
       break;
     case 'locked':
       if (s.buzzerMe) { msg = '🔔 À toi de répondre !'; mood = 'me'; }
       else if (s.qpos > 0) msg = 'Tu es n°' + (s.qpos + 1) + ' dans la file';
       else if (s.banned) { msg = '❌ Raté !'; sub = 'Attends le prochain morceau'; mood = 'ko'; }
+      else if (lockLeft > 0) { msg = lockMsg(); mood = 'ko'; }
       else { msg = esc(s.buzzer) + ' répond…'; sub = 'Buzze pour te mettre en file d\'attente'; can = true; }
       break;
     case 'timeup': msg = '⏱ Temps écoulé'; break;
@@ -1443,15 +1586,24 @@ function renderP() {
       ended = true;
       const medal = s.rank === 1 ? '🥇' : s.rank === 2 ? '🥈' : s.rank === 3 ? '🥉' : '🏁';
       msg = medal + ' Tu finis n°' + s.rank;
-      $('#pEnd').innerHTML = (s.top || []).map(r => `<div class="t3"><span class="ta">${avatarSVG(r.av)}</span><span>${r.rank}. ${esc(r.name)}</span><span style="margin-left:auto">${fmtScore(r.score)}</span></div>`).join('');
+      let h = '';
+      if (s.tm && s.tm.list && s.tm.list.length) {
+        const mine = s.tm.mine, tl = s.tm.list;
+        h += '<div class="tl2">Classement des équipes</div>' + tl.map(t => `<div class="t3" style="border-left:6px solid ${TEAMS[t.i].c}"><span class="ta" style="display:grid;place-items:center;font-size:22px;background:#fff">${TEAMS[t.i].e}</span><span>${t.rank}. Les ${TEAMS[t.i].n}${t.i === mine ? ' (toi)' : ''}</span><span style="margin-left:auto">${fmtScore(t.score)}</span></div>`).join('') + '<div class="tl2" style="margin-top:12px">Meilleurs joueurs</div>';
+      }
+      h += (s.top || []).map(r => `<div class="t3"><span class="ta">${avatarSVG(r.av)}</span><span>${r.rank}. ${esc(r.name)}</span><span style="margin-left:auto">${fmtScore(r.score)}</span></div>`).join('');
+      $('#pEnd').innerHTML = h;
       if (!S.endDone) { S.endDone = true; if (s.rank <= 3) setTimeout(() => confetti(4500), 3000); }
       break;
     }
   }
+  clearTimeout(lockTimer);
+  if (lockLeft > 0) lockTimer = setTimeout(renderP, 500);
   if (s && s.phase !== 'finished') S.endDone = false;
   $('#pMsg').innerHTML = msg; $('#pSub').innerHTML = sub;
   buzz.disabled = !can;
-  $('#pBuzzWrap').classList.toggle('hidden', ended); $('#pEnd').classList.toggle('hidden', !ended);
+  $('#pTeams').classList.toggle('hidden', !pickTeam);
+  $('#pBuzzWrap').classList.toggle('hidden', ended || pickTeam); $('#pEnd').classList.toggle('hidden', !ended);
   document.body.classList.toggle('moodme', mood === 'me'); document.body.classList.toggle('moodko', mood === 'ko');
   const me = !!(s && s.buzzerMe);
   if (me && !S.prevMe && navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -1464,6 +1616,11 @@ $('#buzz').addEventListener('pointerdown', e => {
   if (navigator.vibrate) navigator.vibrate(80);
   b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 200);
 });
+$('#pTeams').addEventListener('click', e => {
+  const b = e.target.closest('[data-team]'); if (!b) return;
+  if (S.conn && S.conn.open) S.conn.send({t: 'team', team: +b.dataset.team});
+  if (navigator.vibrate) navigator.vibrate(40);
+});
 /* changer d'avatar en cours de partie */
 let tmpAv = null;
 $('#pAv').onclick = () => { tmpAv = {...S.av}; mountPicker($('#aPicker'), tmpAv); openModal('#mAvatar'); };
@@ -1473,6 +1630,30 @@ $('#avOk').onclick = () => {
   if (S.conn && S.conn.open) S.conn.send({t: 'profile', av: S.av});
   closeModal('#mAvatar');
 };
+
+/* ============ APPLI INSTALLABLE (icône sur l'écran d'accueil) ============ */
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!isStandalone()) $('#installBtn').style.display = ''; });
+window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBtn').style.display = 'none'; toast('BuzzBeat est installé 🎉'); });
+$('#installBtn').onclick = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) {}
+  deferredInstall = null; $('#installBtn').style.display = 'none';
+};
+(function iosHint() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !isStandalone()) {
+    const h = $('#iosHint');
+    h.innerHTML = '📲 Pour installer l\'appli sur iPhone / iPad : touche <b>Partager</b> <span style="font-size:1.2em">⬆️</span> puis <b>« Sur l\'écran d\'accueil »</b>.';
+    h.classList.remove('hidden');
+  }
+})();
 
 /* ============ DÉMARRAGE ============ */
 applyTheme(OPTS.theme);
