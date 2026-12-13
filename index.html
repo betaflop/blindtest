@@ -1120,9 +1120,10 @@ function enterHost(code) {
   H.active = true; H.code = code; H.retries = 0;
   show('vHost'); applyTheme(OPTS.theme);
   $('#hSound').textContent = OPTS.sound ? '🔊' : '🔇';
-  openPeer(code); sync();
+  openPeer(code); syncNow();
 }
 function quitHost(silent) {
+  clearTimeout(syncTimer); syncTimer = null;
   clearInterval(H.cdTimer);
   try { H.audio.pause(); } catch (e) {}
   if (H.peer) { try { H.peer.destroy(); } catch (e) {} H.peer = null; }
@@ -1161,6 +1162,12 @@ function onHostConn(c) {
 }
 function onHostMsg(c, d) {
   if (!d || typeof d !== 'object') return;
+  const known = c._pid && H.players[c._pid];
+  if (known) {   // signe de vie reçu : le joueur est bien là
+    known.seen = performance.now();
+    if (!known.online && known.conn === c) { known.online = true; sync(); }
+  }
+  if (d.t === 'ping') return;
   if (d.t === 'join') {
     const pid = String(d.pid || '').slice(0, 40); if (!pid) return;
     let p = H.players[pid];
@@ -1171,7 +1178,7 @@ function onHostMsg(c, d) {
       while (taken.includes(name.toLowerCase())) name = base + ' ' + n++;
       p = H.players[pid] = newPlayer(name, d.av);
     } else if (d.av) p.av = cleanAv(d.av);
-    c._pid = pid; p.conn = c; p.online = true;
+    c._pid = pid; p.conn = c; p.online = true; p.seen = performance.now();
     normalizeTeams();
     sync();
   } else if (d.t === 'buzz' && c._pid) onBuzz(c._pid);
@@ -1219,7 +1226,11 @@ function saveSession() {
   lsSet('bb_session', {code: H.code, plName: H.plName, emoji: H.emoji, base: H.base, tracks: H.tracks, idx: H.idx, phase: H.phase, at: Date.now(),
     players: Object.fromEntries(Object.entries(H.players).map(([k, p]) => [k, {name: p.name, av: p.av, score: p.score, team: p.team, st: p.st}]))});
 }
-function sync() { if (!H.active) return; renderHost(); broadcast(); saveSession(); }
+/* Les mises à jour sont regroupées (≈ 40 ms) : si 30 élèves buzzent en même temps, on redessine et on renvoie l'état une seule fois, pas 30 fois. */
+let syncTimer = null;
+function doSync() { syncTimer = null; if (!H.active) return; renderHost(); broadcast(); saveSession(); }
+function sync() { if (!H.active || syncTimer) return; syncTimer = setTimeout(doSync, 40); }
+function syncNow() { clearTimeout(syncTimer); syncTimer = null; doSync(); }
 
 /* --- logique de jeu --- */
 function stopAudio() { try { H.audio.pause(); } catch (e) {} }
@@ -1347,7 +1358,7 @@ function stageHTML() {
       const bz = H.players[q0.pid], next = H.queue.slice(1).map(q => H.players[q.pid]).filter(Boolean);
       return `<div class="kick">🔔 Buzz !</div>${bb}<div class="buzzav">${avatarSVG(bz.av)}</div><div class="big" style="color:var(--acc)">${esc(bz.name)}</div>
         <div class="prog"><i id="prog"></i></div>
-        ${next.length ? `<div class="queue">Ensuite : ${next.map(n => `<span class="q"><span class="qa" style="width:28px;height:28px;display:inline-block">${avatarSVG(n.av)}</span>${esc(n.name)}</span>`).join('')}</div>` : ''}
+        ${next.length ? `<div class="queue">Ensuite : ${next.slice(0, 5).map(n => `<span class="q"><span class="qa" style="width:28px;height:28px;display:inline-block">${avatarSVG(n.av)}</span>${esc(n.name)}</span>`).join('')}${next.length > 5 ? `<span class="q" style="padding:4px 12px">+ ${next.length - 5} autres</span>` : ''}</div>` : ''}
         <div class="ctl">${split
           ? `<button class="btn green" data-act="ok" data-part="title">✅ Titre</button><button class="btn green" data-act="ok" data-part="artist">✅ Artiste</button><button class="btn green" data-act="ok" data-part="both">✅ Les deux</button><button class="btn red" data-act="ko">❌ Faux</button>`
           : `<button class="btn green" data-act="ok" data-part="both">✅ Bonne réponse</button><button class="btn red" data-act="ko">❌ Faux</button>`}</div>
@@ -1467,6 +1478,13 @@ document.addEventListener('keydown', e => {
   else if (k === 'x') judge(false);
   else if (k === 'r' && cur() && ['ready', 'playing', 'timeup', 'countdown'].includes(H.phase)) reveal();
 });
+/* présence : un élève sans signe de vie depuis 9 s est grisé (téléphone verrouillé, wifi coupé, onglet fermé) */
+setInterval(() => {
+  if (!H.active) return;
+  const now = performance.now(); let changed = false;
+  Object.values(H.players).forEach(p => { if (p.online && p.seen && now - p.seen > 9000) { p.online = false; changed = true; } });
+  if (changed) sync();
+}, 3000);
 setInterval(() => {
   if (!H.active) return;
   const t = cur(); if (!t) return;
@@ -1532,6 +1550,7 @@ function connectS() {
   peer.on('error', e => again(e.type === 'peer-unavailable' ? 'Code introuvable : vérifie le code' : 'Reconnexion…'));
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
 }
+setInterval(() => { try { if (S.conn && S.conn.open && !S.kicked) S.conn.send({t: 'ping'}); } catch (e) {} }, 3000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && S.name && !$('#vPlay').classList.contains('hidden') && !S.kicked && !(S.conn && S.conn.open)) connectS();
 });
