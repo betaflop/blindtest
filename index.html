@@ -607,7 +607,7 @@ function mountPicker(root, av, onChange) {
 
 /* ============ OPTIONS ============ */
 const OPTS_DEF = {theme: 'neon', bonus: .5, penalty: 0, scoring: 'simple', countdown: true, shuffle: false, autoReveal: false, hint: false, sound: true,
-  teams: 0, teamAssign: 'auto', teamScore: 'sum', lastBonus: false, lock: 'track', flood: true};
+  teams: 0, teamAssign: 'auto', teamScore: 'sum', lastBonus: false, lock: 'track', flood: true, fullReveal: true};
 const TEAMS = [{n: 'Rouges', e: '🔴', c: '#e21b3c'}, {n: 'Bleus', e: '🔵', c: '#1368ce'}, {n: 'Verts', e: '🟢', c: '#26b24b'}, {n: 'Jaunes', e: '🟡', c: '#e0a800'}];
 let OPTS = {...OPTS_DEF, ...lsGet('bb_opts', {})};
 const saveOpts = () => lsSet('bb_opts', OPTS);
@@ -627,6 +627,7 @@ function renderOpts() {
     ${tog('countdown', '⏳ Compte à rebours 3-2-1', 'Avant chaque extrait')}
     ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
     ${tog('autoReveal', '🎬 Révéler automatiquement', 'Quand le temps est écoulé')}
+    ${tog('fullReveal', '🎵 Révélation : morceau du début à la fin', 'Relance la musique à 0 s jusqu\'à la fin de l\'aperçu (30 s max)')}
     ${tog('hint', '🔤 Indice : lettres du titre', 'Affiche _ _ _ _ pendant l\'extrait')}
     ${tog('sound', '🔊 Sons du jeu', 'Buzz, bonne réponse, fanfare…')}`;
 }
@@ -1429,7 +1430,9 @@ function judge(ok, part = 'both') {
 function reveal() {
   const t = cur(); if (!t) return;
   clearInterval(H.cdTimer); H.queue = []; H.phase = 'revealed';
-  H.audio.currentTime = t.start; H.audio.play().catch(() => {});
+  const full = OPTS.fullReveal !== false;
+  const go = () => { try { H.audio.currentTime = full ? 0 : t.start; } catch (e) {} H.audio.play().catch(() => {}); };
+  if (H.audio.readyState >= 1) go(); else { H.audio.addEventListener('loadedmetadata', go, {once: true}); H.audio.play().catch(() => {}); }
   sync();
 }
 const nextTrack = () => loadTrack(H.idx + 1);
@@ -1492,6 +1495,7 @@ function stageHTML() {
       const lab = H.part === 'title' ? ' (titre)' : H.part === 'artist' ? ' (artiste)' : '';
       return `<div class="kick">${kk()}</div><img class="cover" src="${esc(t.art)}" alt=""><div class="big" style="font-size:clamp(30px,5.5vw,68px)">${esc(t.title)}</div><div class="med" style="opacity:.85">${esc(t.artist)}</div>
         ${w ? `<div class="winner"><span class="wa">${avatarSVG(w.av)}</span>${esc(w.name)} +${fmtScore(H.gain)} pt${lab}${mult > 1 ? ' ⭐×' + mult : ''}</div>` : `<div class="med" style="opacity:.8">Personne n'a trouvé</div>`}
+        <div class="prog" style="max-width:520px;width:80%"><i id="prog"></i></div>
         <div class="ctl"><button class="btn green" data-act="next">${H.idx + 1 >= H.tracks.length ? '🏁 Voir le podium' : 'Morceau suivant ▶▶'}</button></div>`;
     }
   }
@@ -1611,7 +1615,22 @@ setInterval(() => {
   const t = cur(); if (!t) return;
   const e = Math.max(0, H.audio.currentTime - t.start);
   if (H.phase === 'playing' && e >= t.dur) { timeUp(); return; }
-  const pr = $('#prog'); if (pr) pr.style.width = Math.min(100, e / t.dur * 100) + '%';
+  const pr = $('#prog');
+  /* fondus: entrée 0,4 s, sortie 1,2 s (fin d'extrait ou fin de révélation) */
+  let vol = 1;
+  if (H.phase === 'playing' || H.phase === 'revealed') {
+    const rf = H.phase === 'revealed' && OPTS.fullReveal !== false, ct = H.audio.currentTime;
+    const pos = rf ? ct : e, left = rf ? (H.audio.duration || 30) - ct : H.phase === 'revealed' ? t.dur - e : t.dur - e;
+    vol = Math.max(0, Math.min(1, pos / 0.4, left / 1.2));
+  }
+  if (Math.abs(H.audio.volume - vol) > 0.01) H.audio.volume = vol;
+  if (H.phase === 'revealed') {
+    const full = OPTS.fullReveal !== false, d = H.audio.duration || 30;
+    if (!full && H.audio.currentTime >= t.start + t.dur) H.audio.pause();
+    if (pr) pr.style.width = Math.min(100, full ? H.audio.currentTime / d * 100 : e / t.dur * 100) + '%';
+    return;
+  }
+  if (pr) pr.style.width = Math.min(100, e / t.dur * 100) + '%';
 }, 80);
 
 /* ============ CÔTÉ ÉLÈVE ============ */
