@@ -149,7 +149,7 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .tag:hover .tx{display:block}
 .wait{font-weight:800;font-size:22px;opacity:.9;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.4}}
-.lobbybar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;justify-content:center;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.35));z-index:3}
+.lobbybar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;justify-content:center;padding:16px;background:linear-gradient(rgba(30,10,70,0),rgba(30,10,70,.92) 45%);z-index:3}
 .gg{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:6px 20px 20px;align-items:start}
 @media(max-width:980px){.gg{grid-template-columns:1fr}}
 .stage{background:var(--tag);border-radius:26px;min-height:66vh;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
@@ -158,6 +158,9 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .med{font-size:clamp(20px,3vw,38px);font-weight:800}
 .ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .ctl .btn{font-size:19px;padding:15px 24px}
+.bkp{margin-top:26px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.28);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:700}.bkp span{flex:1 1 260px;opacity:.85;font-weight:600;font-size:14px}
+@media (max-height:820px){.big{font-size:clamp(34px,min(9vw,9.5vh),120px)}.buzzav{width:clamp(90px,17vh,200px);height:clamp(90px,17vh,200px);padding:8px}.stage{gap:12px;padding:16px 22px}.stage .btn{padding-top:11px;padding-bottom:11px}}
+.tags.dense{gap:6px}.tags.dense .tag{font-size:15px;padding:5px 12px 5px 6px}.tags.dense .tag .tav{width:30px;height:30px}
 .prog{width:min(560px,90%);height:16px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#fff)}
 .disc{width:min(240px,38vw);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#15102b 0 3px,#241b4a 3px 6px);display:grid;place-items:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}
@@ -289,7 +292,7 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
   <div class="logo"><span class="ic">♪</span>Buzz<b>Beat</b></div>
   <p style="font-weight:800;font-size:18px;opacity:.95">Le blind test où l'on buzze depuis son téléphone</p>
   <div class="card pinCard">
-    <input id="hPin" placeholder="CODE DE LA PARTIE" maxlength="5" autocomplete="off" autocapitalize="characters">
+    <input id="hPin" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters">
     <button class="btn green big" id="goPin">Entrer</button>
   </div>
   <button class="linkbtn" id="goTeacher">Tu es prof ou animateur ? Crée une partie →</button>
@@ -358,6 +361,11 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
     <div class="mut" style="color:#fff;opacity:.85;font-weight:700">Crée tes playlists, lance une partie en un clic.</div>
     <div id="lBanners"></div>
     <div class="grid" id="lGrid"></div>
+    <div class="bkp"><b>🛟 Sécurité de tes playlists</b>
+      <span>Garde un fichier de secours : tu pourras tout retrouver même si tu changes de compte ou d'appareil.</span>
+      <button class="btn white sm" id="bkSave">💾 Sauvegarder mes playlists</button>
+      <button class="btn white sm" id="bkLoad">📂 Restaurer depuis un fichier</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden></div>
   </div>
 </section>
 
@@ -742,6 +750,38 @@ async function enterTeacher() {
 }
 $('#goTeacher').onclick = enterTeacher;
 
+/* --- sauvegarde / restauration par fichier --- */
+$('#bkSave').onclick = async () => {
+  try {
+    await LIB.load();
+    if (!LIB.items.length) { toast('Aucune playlist à sauvegarder'); return; }
+    const data = {app: 'buzzbeat', v: 1, at: new Date().toISOString(), playlists: LIB.items.map(({name, emoji, color, tracks}) => ({name, emoji, color, tracks}))};
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+    a.download = 'buzzbeat-playlists-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Sauvegarde téléchargée ✅');
+  } catch (e) { toast('Sauvegarde impossible : ' + (e.message || e)); }
+};
+$('#bkLoad').onclick = () => $('#bkFile').click();
+$('#bkFile').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const list = (d && d.app === 'buzzbeat' && Array.isArray(d.playlists)) ? d.playlists : null;
+    if (!list) { toast('Ce fichier n\'est pas une sauvegarde BuzzBeat'); return; }
+    await LIB.load();
+    let n = 0;
+    for (const p of list) {
+      if (!p || !Array.isArray(p.tracks)) continue;
+      if (LIB.items.some(x => x.name === p.name && x.tracks.length === p.tracks.length)) continue;   // déjà là
+      await LIB.save({name: String(p.name || 'Playlist').slice(0, 60), emoji: p.emoji || '🎵', color: Number.isInteger(p.color) ? p.color : 0, tracks: p.tracks, id: null}); n++;
+    }
+    await LIB.load(); renderLib();
+    toast(n ? n + ' playlist(s) restaurée(s) ✅' : 'Tout était déjà dans ta bibliothèque');
+  } catch (e) { toast('Restauration impossible : ' + (e.message || e)); }
+};
+
 /* --- bibliothèque --- */
 const GRADS = ['linear-gradient(135deg,#ff5d73,#ff9f1c)', 'linear-gradient(135deg,#7b3ff2,#27c4e8)', 'linear-gradient(135deg,#3ddc84,#1ba5c9)', 'linear-gradient(135deg,#ff6ec7,#9b5cff)', 'linear-gradient(135deg,#ffd23f,#ff7a45)', 'linear-gradient(135deg,#4d7cff,#1b1fa8)', 'linear-gradient(135deg,#26b24b,#b6e03a)', 'linear-gradient(135deg,#1b1033,#7b3ff2)'];
 const EMOJIS = ['🎵', '🎤', '🎸', '🎧', '🎹', '🥁', '🎷', '🎺', '🪩', '🔥', '⭐', '🌈', '🇫🇷', '🎬', '🧸', '🎄', '🎃', '💃'];
@@ -749,7 +789,7 @@ const plDur = tr => { const s = tr.reduce((a, t) => a + (t.dur || 0), 0); return
 
 function renderNavUser() {
   $('#lUser').innerHTML = U.user
-    ? `<span class="chip">👤 ${esc((U.user.email || '').split('@')[0])}</span> <button class="btn white sm" id="lOut">Déconnexion</button>`
+    ? `<span class="chip" title="Compte connecté">👤 ${esc(U.user.email || '')}</span> <button class="btn white sm" id="lOut">Déconnexion</button>`
     : `<span class="chip">Mode invité</span> ${sb ? '<button class="btn white sm" id="lIn">Se connecter</button>' : ''}`;
   const o = $('#lOut'), i = $('#lIn');
   if (o) o.onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} U.user = null; lsSet('bb_guest', 0); openAuth(); };
@@ -1547,7 +1587,7 @@ function podiumHTML(ranking) {
 
 function lobbyPlayersHTML(players) {
   if (!players.length) return '<div class="tags"><p class="wait">En attente de joueurs…</p></div>';
-  if (!teamsOn()) return `<div class="tags">${players.map(([pid, p]) => tagHTML(pid, p)).join('')}</div>`;
+  if (!teamsOn()) return `<div class="tags${players.length > 14 ? ' dense' : ''}">${players.map(([pid, p]) => tagHTML(pid, p)).join('')}</div>`;
   const pending = players.filter(([_, p]) => p.team < 0 || !TEAMS[p.team]);
   return `<div class="teamrow">${TEAMS.slice(0, OPTS.teams).map((t, i) => {
     const mem = players.filter(([_, p]) => p.team === i);
@@ -1635,7 +1675,7 @@ setInterval(() => {
 }, 80);
 
 /* ============ CÔTÉ ÉLÈVE ============ */
-const S = {peer: null, conn: null, code: '', name: '', pid: '', av: null, last: null, attempt: 0, retry: null, kicked: false, prevMe: false, endDone: false};
+const S = {fails: 0, peer: null, conn: null, code: '', name: '', pid: '', av: null, last: null, attempt: 0, retry: null, kicked: false, prevMe: false, endDone: false};
 S.av = cleanAv(lsGet('bb_av', null) || randAv());
 
 function openJoin(code) {
@@ -1670,7 +1710,7 @@ function connectS() {
   $('#pStatus').textContent = 'Connexion…';
   const again = msg => {
     if (my !== S.attempt || S.kicked) return;
-    S.attempt++;
+    S.attempt++; S.fails++;
     $('#pStatus').textContent = msg || 'Reconnexion…';
     S.last = S.last ? {...S.last, offline: true} : null; renderP();
     S.retry = setTimeout(connectS, 2500);
@@ -1681,7 +1721,7 @@ function connectS() {
     c.on('open', () => { S.rx = performance.now(); S.sig = ''; c.send({t: 'join', pid: S.pid, name: S.name, av: S.av}); $('#pStatus').textContent = '✅ Connecté'; });
     c.on('data', d => {
       if (!d || my !== S.attempt) return;
-      S.rx = performance.now();
+      S.rx = performance.now(); S.fails = 0;
       if (d.t === 'kick') { S.kicked = true; $('#pMsg').textContent = 'Tu as été retiré de la partie'; $('#pStatus').textContent = ''; $('#buzz').disabled = true; return; }
       if (d.t === 'state') { const sig = JSON.stringify({...d, lockMs: 0}); if (sig === S.sig && S.last && !S.last.offline) return; S.sig = sig; d._lockAt = d.lockMs > 0 ? performance.now() + d.lockMs : 0; S.last = d; try { renderP(); } catch (e) { console.error(e); } }
     });
@@ -1725,7 +1765,7 @@ function renderP() {
   } else teamPill.classList.add('hidden');
   const bonusTxt = s && s.mult > 1 ? ' ⭐ Bonus ×' + s.mult : '';
   const lockMsg = () => s.lockWhy === 'flood' ? '🚫 Trop de buzz ! Pause de ' + lockLeft + ' s' : '⏳ Raté ! Bloqué ' + lockLeft + ' s';
-  if (!s || s.offline) msg = '⏳ Connexion…';
+  if (!s || s.offline) { msg = S.fails >= 2 ? '😕 Partie introuvable…' : '⏳ Connexion…'; if (S.fails >= 2) sub = 'Vérifie le code ' + S.code + ' et ta connexion · nouvel essai automatique'; }
   else switch (s.phase) {
     case 'lobby':
       if (s.tm && s.tm.assign === 'choice') {
