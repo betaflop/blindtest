@@ -161,6 +161,14 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .bkp{margin-top:26px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.28);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:700}.bkp span{flex:1 1 260px;opacity:.85;font-weight:600;font-size:14px}
 @media (max-height:820px){.big{font-size:clamp(34px,min(9vw,9.5vh),120px)}.buzzav{width:clamp(90px,17vh,200px);height:clamp(90px,17vh,200px);padding:8px}.stage{gap:12px;padding:16px 22px}.stage .btn{padding-top:11px;padding-bottom:11px}}
 .tags.dense{gap:6px}.tags.dense .tag{font-size:15px;padding:5px 12px 5px 6px}.tags.dense .tag .tav{width:30px;height:30px}
+#ytBox{position:fixed;left:14px;bottom:14px;width:320px;height:200px;z-index:60;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#ytBox.rev{width:min(480px,42vw);height:max(200px,calc(min(480px,42vw)*.5625))}
+#ytBox iframe,#ytPlayer{width:100%;height:100%;border:0;display:block}
+#ytCover{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#3b1d8a,#7b3ff2);display:flex;align-items:center;justify-content:center;font-size:54px}
+.ytrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(0,0,0,.06);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
+.ytrow .st{flex:1 1 200px}
+.ytl{max-height:220px;overflow:auto;margin:10px 0;font-weight:600;font-size:14px}.ytl div{padding:4px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+details.yth{margin:8px 0;font-size:14px}details.yth li{margin:4px 0}
 .prog{width:min(560px,90%);height:16px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#fff)}
 .disc{width:min(240px,38vw);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#15102b 0 3px,#241b4a 3px 6px);display:grid;place-items:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}
@@ -408,6 +416,7 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
         <div class="row" style="margin-bottom:12px;flex-wrap:wrap">
           <button class="btn blue sm" id="pdfBtn">📄 Télécharger le PDF</button>
           <button class="btn white sm" id="shuffleBtn">🔀 Mélanger</button>
+          <button class="btn white sm" id="ytAllBtn">🎬 Morceaux entiers (YouTube)</button>
           <button class="btn white sm" id="clearBtn">🗑 Vider</button>
           <span class="vcount" id="eVerif"></span>
         </div>
@@ -435,8 +444,9 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 <!-- ============ MODALES ============ -->
 <div id="mTrack" class="modal hidden"><div class="box">
   <div class="mrow"><img id="tArt" alt=""><div><input id="tTitle" placeholder="Titre"><input id="tArtist" placeholder="Artiste"></div></div>
+  <div class="ytrow" id="tYT"></div>
   <div class="seg" id="tMode"><button data-m="auto" class="on">✨ Extrait proposé</button><button data-m="custom">✂️ Personnalisé</button></div>
-  <div id="tAuto"><div class="presets" id="tPresets"></div><p class="note" style="margin-top:8px">Clique sur une proposition : elle se joue tout de suite. Les extraits durent 30 s au maximum (ce que fournit le service de musique).</p></div>
+  <div id="tAuto"><div class="presets" id="tPresets"></div><p class="note" id="tNote" style="margin-top:8px">Clique sur une proposition : elle se joue tout de suite. Les extraits durent 30 s au maximum (ce que fournit le service de musique).</p></div>
   <div id="tCustom" class="hidden" style="display:flex;flex-direction:column;gap:14px">
     <div class="rng"><label><span>Début de l'extrait</span><b id="tStartV"></b></label><input type="range" id="tStart" min="0" max="28" step="0.5" value="0"></div>
     <div class="rng"><label><span>Durée de l'extrait</span><b id="tDurV"></b></label><input type="range" id="tDur" min="2" max="30" step="0.5" value="10"></div>
@@ -447,6 +457,26 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
     <button class="btn white" id="tCancel">Annuler</button><button class="btn green" id="tAdd">Ajouter</button>
   </div>
 </div></div>
+
+<div id="mYT" class="modal hidden"><div class="box">
+  <h3>🎬 Morceaux entiers avec YouTube</h3>
+  <p class="note">Le site cherche, pour chaque titre, une vidéo « paroles » qui peut être intégrée. Tu choisis ensuite ton extrait n'importe où dans le morceau, et la révélation joue le titre en entier. Sans version YouTube, le titre garde son extrait de 30 s habituel.</p>
+  <label class="note">Clé YouTube (gratuite, uniquement pour la recherche automatique)</label>
+  <div class="row"><input id="ykKey" type="password" placeholder="Colle ta clé ici (commence par AIza…)" autocomplete="off"><button class="btn white sm" id="ykSave">Enregistrer</button></div>
+  <details class="yth"><summary><b>Comment obtenir la clé ? (5 min, gratuit)</b></summary><ol>
+    <li>Va sur <b>console.cloud.google.com</b> et connecte-toi avec ton compte Google.</li>
+    <li>Crée un projet (nom au choix).</li>
+    <li>Menu « API et services » → « Bibliothèque » → cherche <b>YouTube Data API v3</b> → « Activer ».</li>
+    <li>« Identifiants » → « Créer des identifiants » → « Clé API ».</li>
+    <li>Recommandé : « Restreindre la clé » → « Sites web » → ajoute l'adresse de ton site (ex. <b>https://betaflop.github.io/*</b>).</li>
+    <li>Colle la clé ici puis « Enregistrer ». Elle reste uniquement dans ton navigateur. Limite gratuite : environ 100 recherches par jour.</li>
+  </ol><p class="note">Sans clé, tu peux quand même coller toi-même un lien YouTube titre par titre (bouton ✏️ du morceau).</p></details>
+  <button class="btn blue" id="ykRun">🔎 Chercher pour les morceaux sans version YouTube</button>
+  <div class="ytl" id="ykList"></div>
+  <button class="btn green" id="ykClose">Fermer</button>
+</div></div>
+
+<div id="ytBox" class="hidden"><div id="ytPlayer"></div><div id="ytCover">🎵</div></div>
 
 <div id="mAvatar" class="modal hidden"><div class="box">
   <h3>Change ton avatar</h3>
@@ -615,7 +645,7 @@ function mountPicker(root, av, onChange) {
 
 /* ============ OPTIONS ============ */
 const OPTS_DEF = {theme: 'neon', bonus: .5, penalty: 0, scoring: 'simple', countdown: true, shuffle: false, autoReveal: false, hint: false, sound: true,
-  teams: 0, teamAssign: 'auto', teamScore: 'sum', lastBonus: false, lock: 'track', flood: true, fullReveal: true};
+  teams: 0, teamAssign: 'auto', teamScore: 'sum', lastBonus: false, lock: 'track', flood: true, fullReveal: true, yt: true};
 const TEAMS = [{n: 'Rouges', e: '🔴', c: '#e21b3c'}, {n: 'Bleus', e: '🔵', c: '#1368ce'}, {n: 'Verts', e: '🟢', c: '#26b24b'}, {n: 'Jaunes', e: '🟡', c: '#e0a800'}];
 let OPTS = {...OPTS_DEF, ...lsGet('bb_opts', {})};
 const saveOpts = () => lsSet('bb_opts', OPTS);
@@ -636,6 +666,7 @@ function renderOpts() {
     ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
     ${tog('autoReveal', '🎬 Révéler automatiquement', 'Quand le temps est écoulé')}
     ${tog('fullReveal', '🎵 Révélation : morceau du début à la fin', 'Relance la musique à 0 s jusqu\'à la fin de l\'aperçu (30 s max)')}
+    ${tog('yt', '🎬 Morceaux entiers YouTube (quand ils existent)', 'Sinon : extrait de 30 s habituel')}
     ${tog('hint', '🔤 Indice : lettres du titre', 'Affiche _ _ _ _ pendant l\'extrait')}
     ${tog('sound', '🔊 Sons du jeu', 'Buzz, bonne réponse, fanfare…')}`;
 }
@@ -860,7 +891,7 @@ function renderEditor() {
   const nv = pl.tracks.filter(t => t.v).length;
   $('#eVerif').textContent = pl.tracks.length ? '✓ ' + nv + '/' + pl.tracks.length + ' vérifiés' : '';
   $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item ${t.v ? 'vok' : ''}"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
-    <div class="t"><b>${esc(t.title)}${t.b > 1 ? `<span class="bbadge">⭐ ×${t.b}</span>` : ''}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
+    <div class="t"><b>${esc(t.title)}${t.b > 1 ? `<span class="bbadge">⭐ ×${t.b}</span>` : ''}${t.yt ? '<span class="bbadge" style="background:#e62117;color:#fff">🎬 entier</span>' : ''}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
     <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn sm star ${t.b > 1 ? 'on' : ''}" data-b="${i}" title="Morceau bonus : cliquer pour ×2, ×3 ou retirer">${t.b > 1 ? '⭐×' + t.b : '⭐'}</button><button class="btn white sm" data-edit="${i}" title="Changer l'extrait">✂️</button>
     <button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
     : '<p class="mut" style="font-weight:700">Aucun morceau pour le moment. Cherche une musique à gauche 👈</p>';
@@ -884,18 +915,47 @@ $('#eTracks').addEventListener('click', e => {
   else if (d.del !== undefined) { stopListAudio(); tr.splice(+d.del, 1); markDirty(); renderEditor(); }
 });
 /* écouter l'extrait d'un morceau de la liste (pour vérifier titre et musique) */
-const LP = {a: new Audio(), idx: -1, timer: null};
-function stopListAudio() { LP.a.pause(); clearInterval(LP.timer); LP.idx = -1; }
+const LP = {a: new Audio(), idx: -1, timer: null}; LP.mp3 = LP.a;
+function stopListAudio() { LP.a.pause(); clearInterval(LP.timer); LP.idx = -1; if (YTA.owner === 'list') showYT(false); }
 function playListTrack(i) {
   const t = E.pl.tracks[i]; if (!t) return;
   if (LP.idx === i) { stopListAudio(); renderEditor(); return; }
   stopListAudio(); PV.pause(); pvIdx = -1;
-  LP.idx = i; LP.a.src = t.url;
+  LP.idx = i;
+  if (t.yt && YTA.usable()) { LP.a = YTA; ytUse('list', false); LP.a.src = t.yt; } else { LP.a = LP.mp3; LP.a.src = t.url; }
   const go = () => { LP.a.currentTime = t.start; LP.a.play().catch(() => {}); };
   if (LP.a.readyState >= 1) go(); else LP.a.addEventListener('loadedmetadata', go, {once: true});
   LP.timer = setInterval(() => { if (LP.a.currentTime >= t.start + t.dur || LP.a.ended) { stopListAudio(); renderEditor(); } }, 100);
   renderEditor();
 }
+/* --- fenêtre « Morceaux entiers (YouTube) » --- */
+function openYT() { $('#ykKey').value = ytKey(); $('#ykList').innerHTML = ''; openModal('#mYT'); }
+$('#ytAllBtn').onclick = openYT;
+$('#ykClose').onclick = () => closeModal('#mYT');
+$('#ykSave').onclick = () => { lsSet('bb_ytkey', $('#ykKey').value.trim()); toast('Clé enregistrée ✅'); };
+let ykBusy = false;
+$('#ykRun').onclick = async () => {
+  if (ykBusy) return; lsSet('bb_ytkey', $('#ykKey').value.trim());
+  if (!ytKey()) { toast('Colle d\'abord ta clé YouTube'); return; }
+  const todo = E.pl.tracks.filter(t => !t.yt); const L = $('#ykList');
+  if (!todo.length) { L.innerHTML = '<div>Tous les morceaux ont déjà une version YouTube ✅</div>'; return; }
+  ykBusy = true; $('#ykRun').disabled = true; L.innerHTML = '';
+  let ok = 0;
+  for (const t of todo) {
+    const row = document.createElement('div'); row.textContent = '⏳ ' + t.title + ' — ' + t.artist; L.appendChild(row); row.scrollIntoView({block: 'nearest'});
+    try {
+      const c = (await ytSearch(t.title, t.artist))[0];
+      if (c) { t.yt = c.id; t.ytt = c.title; placeInFull(t, c.dur); ok++; row.textContent = '✅ ' + t.title + ' → ' + c.title; }
+      else row.textContent = '❌ ' + t.title + ' : aucune vidéo intégrable (garde l\'extrait de 30 s)';
+    } catch (err) {
+      row.textContent = '⚠️ ' + (err.code === 403 ? 'Quota YouTube du jour atteint (ou clé non valide). Reprends demain, ou vérifie la clé.' : 'Recherche impossible : ' + (err.message || '?'));
+      break;
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  if (ok) { markDirty(); renderEditor(); const f = document.createElement('div'); f.innerHTML = '<b>' + ok + ' morceau(x) en version entière.</b> Vérifie chacun avec ▶ : l\'extrait a été placé vers le premier tiers du titre, ajuste-le avec ✏️ si besoin.'; L.appendChild(f); }
+  ykBusy = false; $('#ykRun').disabled = false;
+};
 $('#shuffleBtn').onclick = () => { const t = E.pl.tracks; for (let i = t.length - 1; i > 0; i--) { const j = rnd(i + 1); [t[i], t[j]] = [t[j], t[i]]; } markDirty(); renderEditor(); };
 $('#clearBtn').onclick = () => { if (E.pl.tracks.length && confirm('Vider tous les morceaux ?')) { E.pl.tracks = []; markDirty(); renderEditor(); } };
 async function savePlaylist() {
@@ -1128,14 +1188,14 @@ $('#sugList').addEventListener('click', e => {
 $('#sugRefresh').onclick = () => { SG.rot++; scheduleSuggestions(true); };
 
 /* --- choix de l'extrait --- */
-const M = {track: null, editIdx: null, total: 30, audio: new Audio(), timer: null, mode: 'auto', preset: null};
+const M = {track: null, editIdx: null, total: 30, audio: new Audio(), timer: null, mode: 'auto', preset: null}; M.mp3 = M.audio;
 const PRESETS = [
   {k: 'debut', n: '⏮ Début', f: T => [0, 10]},
   {k: 'milieu', n: '🎯 Milieu', f: T => [Math.max(0, Math.round((T - 10) / 2)), 10]},
   {k: 'fin', n: '⏭ Fin', f: T => [Math.max(0, T - 10), 10]},
   {k: 'court', n: '⚡ Court (difficile)', f: T => [Math.round(T / 3), 5]},
   {k: 'long', n: '🐢 Long (facile)', f: T => [0, Math.min(20, T)]},
-  {k: 'tout', n: '🎼 Tout l\'extrait', f: T => [0, T]}
+  {k: 'tout', n: '🎼 Long (30 s)', f: T => [0, Math.min(T, 30)]}
 ];
 function matchPreset() {
   const s = +$('#tStart').value, d = +$('#tDur').value;
@@ -1165,13 +1225,15 @@ function openTrackModal(track, editIdx) {
   M.track = {...track}; M.editIdx = editIdx; M.total = 30;
   $('#tArt').src = track.art; $('#tTitle').value = track.title; $('#tArtist').value = track.artist;
   $('#tStart').value = track.start; $('#tDur').value = track.dur;
-  M.audio.src = track.url;
-  M.audio.onloadedmetadata = () => {
+  M.onMeta = () => {
     if (!isFinite(M.audio.duration)) return;
     M.total = Math.floor(M.audio.duration);
+    if (M.ytFresh) { $('#tStart').value = Math.max(0, Math.round(M.total * 0.3)); M.ytFresh = false; }
     if (M.mode === 'auto' && M.preset) applyPreset(M.preset, false); else syncTrackModal();
     if (M.mode === 'auto') { M.preset = matchPreset(); renderPresets(); }
   };
+  M.mp3.onloadedmetadata = M.onMeta;
+  ytModalSet(track.yt || null, true);
   $('#tAdd').textContent = editIdx === null ? 'Ajouter' : 'Enregistrer';
   syncTrackModal();
   setMode(matchPreset() || editIdx === null ? 'auto' : 'custom');
@@ -1181,8 +1243,8 @@ function syncTrackModal() {
   const total = M.total, sEl = $('#tStart'), dEl = $('#tDur');
   sEl.max = total - 2;
   const start = Math.min(+sEl.value, total - 2);
-  dEl.max = total - start;
-  const dur = Math.min(+dEl.value, total - start);
+  dEl.max = Math.min(total - start, 60);
+  const dur = Math.min(+dEl.value, total - start, 60);
   sEl.value = start; dEl.value = dur;
   $('#tStartV').textContent = fmtT(start);
   $('#tDurV').textContent = dur + ' s  (fin : ' + fmtT(start + dur) + ')';
@@ -1190,19 +1252,48 @@ function syncTrackModal() {
 }
 $('#tStart').oninput = () => { syncTrackModal(); M.preset = matchPreset(); };
 $('#tDur').oninput = () => { syncTrackModal(); M.preset = matchPreset(); };
-function stopTrackAudio() { M.audio.pause(); clearInterval(M.timer); $('#tTest').textContent = '▶ Tester l\'extrait'; $('#tPh').style.left = '-5px'; }
+function stopTrackAudio() { M.audio.pause(); clearInterval(M.timer); if (YTA.owner === 'modal') showYT(false); $('#tTest').textContent = '▶ Tester l\'extrait'; $('#tPh').style.left = '-5px'; }
 function playTest() {
   stopTrackAudio();
   const start = +$('#tStart').value, dur = +$('#tDur').value;
+  if (M.audio === YTA) ytUse('modal', false);
   M.audio.currentTime = start; M.audio.play().catch(() => {});
   $('#tTest').textContent = '⏹ Stop';
   M.timer = setInterval(() => { const c = M.audio.currentTime; $('#tPh').style.left = (c / M.total * 100) + '%'; if (c >= start + dur || M.audio.ended) stopTrackAudio(); }, 50);
 }
 $('#tTest').onclick = () => { if (!M.audio.paused) stopTrackAudio(); else playTest(); };
+/* version YouTube du morceau en cours d'édition */
+function ytModalSet(id, init) {
+  const t = M.track; M.audio.pause();
+  if (id) { t.yt = id; M.audio = YTA; YTA.owner = 'modal'; YTA._keep = false; YTA.addEventListener('loadedmetadata', M.onMeta); YTA.src = id; M.total = t.ytd || 30; }
+  else { delete t.yt; delete t.ytt; delete t.ytd; M.audio = M.mp3; M.total = 30; M.mp3.src = t.url; if (!init && YTA.owner === 'modal') showYT(false); }
+  $('#tNote').textContent = id ? 'Version complète : tu peux choisir n\'importe quel passage du morceau (jusqu\'à 60 s). La révélation joue le titre en entier.' : 'Clique sur une proposition : elle se joue tout de suite. Les extraits durent 30 s au maximum (ce que fournit le service de musique).';
+  $('#tYT').innerHTML = `<span class="st">${id ? '🎬 YouTube : ' + esc(t.ytt || id) : '🎵 Extrait de 30 s (pas de version YouTube)'}</span>
+    <button class="btn white sm" data-y="search">🔎 ${id ? 'Autre version' : 'Chercher'}</button><button class="btn white sm" data-y="paste">🔗 Coller un lien</button>${id ? '<button class="btn white sm" data-y="drop">✖ Retirer</button>' : ''}`;
+  if (!init) { syncTrackModal(); M.preset = matchPreset(); if (M.mode === 'auto') renderPresets(); }
+}
+$('#tYT').addEventListener('click', async e => {
+  const b = e.target.closest('[data-y]'); if (!b) return; const t = M.track;
+  if (b.dataset.y === 'drop') { ytModalSet(null); return; }
+  if (b.dataset.y === 'paste') {
+    const id = parseYT(prompt('Colle le lien de la vidéo YouTube (ou son identifiant) :') || ''); if (!id) { toast('Lien YouTube non reconnu'); return; }
+    M.ytFresh = !t.yt; t.ytt = 'vidéo ' + id; t.ytd = 0; ytModalSet(id); return;
+  }
+  if (!ytKey()) { openYT(); toast('Colle d\'abord ta clé YouTube (ou colle un lien à la main)'); return; }
+  b.disabled = true; b.textContent = '⏳ Recherche…';
+  try {
+    const q = {title: $('#tTitle').value.trim() || t.title, artist: $('#tArtist').value.trim() || t.artist};
+    if (!M.ytC || M.ytQ !== q.title + '|' + q.artist) { M.ytC = await ytSearch(q.title, q.artist); M.ytQ = q.title + '|' + q.artist; M.ytI = -1; }
+    if (!M.ytC.length) { toast('Aucune vidéo intégrable trouvée'); ytModalSet(t.yt || null); return; }
+    M.ytI = (M.ytI + 1) % M.ytC.length; const c = M.ytC[M.ytI];
+    M.ytFresh = !t.yt; t.ytt = c.title; t.ytd = c.dur; ytModalSet(c.id);
+    if (M.ytFresh) { $('#tStart').value = Math.max(0, Math.round(c.dur * 0.3)); M.ytFresh = false; syncTrackModal(); M.preset = matchPreset(); if (M.mode === 'auto') renderPresets(); }
+  } catch (err) { toast(err.code === 403 ? 'Quota YouTube du jour atteint, ou clé non valide' : 'Recherche YouTube impossible (' + (err.message || '?') + ')'); ytModalSet(t.yt || null); }
+});
 $('#tCancel').onclick = () => { stopTrackAudio(); closeModal('#mTrack'); };
 $('#tAdd').onclick = () => {
   stopTrackAudio();
-  const t = {tid: M.track.tid, aid: M.track.aid, g: M.track.g, y: M.track.y, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false, b: M.editIdx !== null ? (M.track.b || 1) : 1};
+  const t = {tid: M.track.tid, aid: M.track.aid, g: M.track.g, y: M.track.y, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, yt: M.track.yt || undefined, ytt: M.track.yt ? M.track.ytt : undefined, ytd: M.track.yt ? M.track.ytd : undefined, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false, b: M.editIdx !== null ? (M.track.b || 1) : 1};
   if (M.editIdx === null) E.pl.tracks.push(t); else E.pl.tracks[M.editIdx] = t;
   closeModal('#mTrack'); markDirty();
   if (M.editIdx === null) SG.items = SG.items.filter(c => String(c.tid) !== String(t.tid));
@@ -1210,14 +1301,122 @@ $('#tAdd').onclick = () => {
   if (M.editIdx === null) toast('Ajouté à la playlist ✅');
 };
 
+/* ============ YOUTUBE : un lecteur qui se comporte comme un <audio> ============ */
+const YTA = {
+  isYT: true, onended: null, onfail: null, owner: 'game', preload: '',
+  _p: null, _ready: false, _id: null, _want: false, _state: -1, _vol: 1, _ls: [], _api: null, _mk: null, _sk: null, _pt: null, _failed: false,
+  usable() { return !this._failed; },
+  _loadApi() {
+    if (this._api) return this._api;
+    this._api = new Promise((res, rej) => {
+      if (window.YT && YT.Player) return res();
+      window.onYouTubeIframeAPIReady = () => res();
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => rej(new Error('api'));
+      document.head.appendChild(sc); setTimeout(() => rej(new Error('timeout')), 12000);
+    });
+    return this._api;
+  },
+  _make() {
+    if (this._mk) return this._mk;
+    this._mk = this._loadApi().then(() => new Promise((res, rej) => {
+      const box = $('#ytBox'); const wasHidden = box.classList.contains('hidden'); box.classList.remove('hidden');
+      const pv = {controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3};
+      if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
+      this._p = new YT.Player('ytPlayer', {width: '100%', height: '100%', playerVars: pv, events: {
+        onReady: () => { this._ready = true; try { this._p.setVolume(Math.round(this._vol * 100)); } catch (e) {} if (wasHidden && !this._keep) box.classList.add('hidden'); res(); },
+        onStateChange: e => this._st(e.data), onError: e => this._err(e.data)}});
+      setTimeout(() => { if (!this._ready) rej(new Error('timeout')); }, 15000);
+    }));
+    this._mk.catch(() => { this._failed = true; this._err(0); });
+    return this._mk;
+  },
+  _st(s) { this._state = s; if (s === 0) { this._want = false; if (this.onended) this.onended(); } },
+  _err(code) { this._want = false; if (this.onfail) this.onfail(code); },
+  set src(id) {
+    this._id = id; this._want = false; this._state = -1; this._sk = null; this._vol = 1;
+    this._make().then(() => { if (this._id !== id) return; this._p.setVolume(100); this._p.cueVideoById({videoId: id}); }).catch(() => {});
+  },
+  get src() { return this._id; },
+  play() { this._want = true; if (this._ready) { try { this._p.playVideo(); } catch (e) {} } else this._make().then(() => { if (this._want) this._p.playVideo(); }).catch(() => {}); return Promise.resolve(); },
+  pause() { this._want = false; if (this._ready) { try { this._p.pauseVideo(); } catch (e) {} } },
+  get paused() { return !this._want; },
+  get ended() { return this._state === 0; },
+  get currentTime() {
+    if (this._sk && performance.now() - this._sk.at < 700) return this._sk.v + (this._want ? (performance.now() - this._sk.at) / 1000 : 0);
+    try { return this._ready ? (this._p.getCurrentTime() || 0) : 0; } catch (e) { return 0; }
+  },
+  set currentTime(v) {
+    this._sk = {v, at: performance.now()};
+    if (this._ready) { try { this._p.seekTo(v, true); if (!this._want) this._p.pauseVideo(); } catch (e) {} }
+  },
+  get readyState() {
+    try {
+      if (!this._ready || !this._id) return 0;
+      const v = this._p.getVideoData && this._p.getVideoData();
+      return (v && v.video_id === this._id && this._p.getDuration() > 0) ? 4 : 0;
+    } catch (e) { return 0; }
+  },
+  get duration() { return this.readyState >= 1 ? this._p.getDuration() : NaN; },
+  get volume() { return this._vol; },
+  set volume(v) { this._vol = v; if (this._ready) { try { this._p.setVolume(Math.round(v * 100)); } catch (e) {} } },
+  addEventListener(type, fn) {
+    if (type !== 'loadedmetadata') return;
+    this._ls.push(fn);
+    if (this._pt) return;
+    let n = 0;
+    this._pt = setInterval(() => {
+      n++;
+      if (this.readyState >= 1) { clearInterval(this._pt); this._pt = null; const ls = this._ls; this._ls = []; ls.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }
+      else if (n > 100) { clearInterval(this._pt); this._pt = null; }
+    }, 150);
+  }
+};
+function showYT(on, cover) { const b = $('#ytBox'); if (!b) return; YTA._keep = on; b.classList.toggle('hidden', !on); $('#ytCover').classList.toggle('hidden', !cover); if (!cover || !on) b.classList.remove('rev'); }
+function ytUse(owner, cover) { YTA.owner = owner; showYT(true, cover); }
+function parseYT(str) { str = (str || '').trim(); const m = str.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) || str.match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : null; }
+const isoDur = s => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || ''); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+const ytKey = () => String(lsGet('bb_ytkey', '') || '');
+/* cherche des versions « paroles » intégrables : renvoie une liste classée [{id, title, dur}] */
+async function ytSearch(title, artist) {
+  const key = ytKey(); if (!key) throw new Error('nokey');
+  const api = (path, q) => fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + q + '&key=' + encodeURIComponent(key)).then(r => r.json());
+  const j1 = await api('search', 'part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&q=' + encodeURIComponent(artist + ' ' + title + ' lyrics paroles'));
+  if (j1.error) { const e = new Error((j1.error.errors && j1.error.errors[0] && j1.error.errors[0].reason) || 'api'); e.code = j1.error.code; throw e; }
+  const sn = {}; (j1.items || []).forEach(i => { if (i.id && i.id.videoId) sn[i.id.videoId] = i.snippet || {}; });
+  const ids = Object.keys(sn); if (!ids.length) return [];
+  const j2 = await api('videos', 'part=contentDetails,status&id=' + ids.join(','));
+  if (j2.error) throw new Error('api');
+  const low = x => String(x || '').toLowerCase(), t0 = low(title), a0 = low(artist);
+  const bad = /\b(live|remix|karaok|cover|instrumental|reaction|sped up|slowed|nightcore|8d|tutorial|piano|acoustic)\b/;
+  const out = [];
+  (j2.items || []).forEach((v, rank) => {
+    if (!v.status || !v.status.embeddable) return;
+    const dur = isoDur(v.contentDetails && v.contentDetails.duration); if (dur < 60 || dur > 900) return;
+    const blocked = v.contentDetails && v.contentDetails.regionRestriction && v.contentDetails.regionRestriction.blocked; if (blocked && blocked.includes('FR')) return;
+    const vt = low(sn[v.id].title), ch = low(sn[v.id].channelTitle);
+    let sc = -rank * 0.1;
+    if (/lyric|parole/.test(vt)) sc += 3;
+    if (bad.test(vt) && !bad.test(t0)) sc -= 5;
+    if (vt.includes(t0)) sc += 2;
+    if (vt.includes(a0) || ch.includes(a0)) sc += 2;
+    out.push({id: v.id, title: sn[v.id].title || v.id, dur, sc});
+  });
+  return out.sort((a, b) => b.sc - a.sc);
+}
+/* range l'extrait dans le morceau entier (l'ancien extrait venait de l'aperçu de 30 s) */
+function placeInFull(t, dur) { t.ytd = dur; t.dur = Math.min(t.dur || 10, 60); t.start = Math.max(0, Math.min(Math.round(dur * 0.3), dur - t.dur - 2)); t.v = false; }
+
 /* ============ PARTIE : CÔTÉ PROF ============ */
 const H = {
   peer: null, code: null, players: {}, base: [], tracks: [], plName: '', emoji: '🎵', idx: -1, phase: 'lobby',
   queue: [], banned: new Set(), winner: null, gain: 0, part: '', frozen: 0, pauseWall: 0, cd: 0, cdTimer: null,
   audio: new Audio(), retries: 0, active: false, podiumDone: false
 };
+H.mp3 = H.audio;
 H.audio.preload = 'auto';
 H.audio.onended = () => { if (H.phase === 'playing') timeUp(); };
+YTA.onended = H.mp3.onended;
+YTA.onfail = code => ytFail(code);
 H.audio.onerror = () => {
   const t = cur();
   if (t && t.tid && !t._retried) { t._retried = true; itunesLookup(t.tid).then(u => { if (u) { t.url = u; H.audio.src = u; } }); }
@@ -1275,7 +1474,7 @@ function resumeGame() {
   if (phase === 'revealed') idx = idx + 1;
   if (idx >= H.tracks.length || phase === 'finished') { H.idx = H.tracks.length; H.phase = 'finished'; }
   else if (idx < 0) { H.idx = -1; H.phase = 'lobby'; }
-  else { H.idx = idx; H.phase = 'ready'; H.audio.src = H.tracks[idx].url; }
+  else { H.idx = idx; H.phase = 'ready'; loadAudio(H.tracks[idx]); }
   enterHost(s.code);
 }
 function enterHost(code) {
@@ -1288,6 +1487,7 @@ function quitHost(silent) {
   clearTimeout(syncTimer); syncTimer = null;
   clearInterval(H.cdTimer);
   try { H.audio.pause(); } catch (e) {}
+  showYT(false);
   if (H.peer) { try { H.peer.destroy(); } catch (e) {} H.peer = null; }
   H.active = false;
 }
@@ -1397,12 +1597,34 @@ function syncNow() { clearTimeout(syncTimer); syncTimer = null; doSync(); }
 
 /* --- logique de jeu --- */
 function stopAudio() { try { H.audio.pause(); } catch (e) {} }
+/* choisit YouTube (morceau entier) ou l'aperçu iTunes selon le titre */
+function loadAudio(t) {
+  const yt = !!(t && t.yt && !t.ytBad && OPTS.yt !== false && YTA.usable());
+  const a = yt ? YTA : H.mp3;
+  if (H.audio !== a) { try { H.audio.pause(); } catch (e) {} H.audio = a; }
+  if (yt) { ytUse('game', true); a.src = t.yt; } else { if (YTA.owner === 'game') showYT(false); H.mp3.src = t.url; }
+}
+function ytBoxPhase() { const rev = H.phase === 'revealed'; $('#ytBox').classList.toggle('rev', rev); $('#ytCover').classList.toggle('hidden', rev); }
+function ytFail(code) {
+  const why = {2: 'lien invalide', 5: 'erreur du lecteur', 100: 'vidéo introuvable', 101: 'lecture interdite hors YouTube', 150: 'lecture interdite hors YouTube'}[code] || (code ? 'erreur ' + code : 'YouTube injoignable');
+  if (YTA.owner === 'game' && H.active) {
+    const t = cur(); if (!t || !t.yt || t.ytBad) return;
+    t.ytBad = true; t.dur = Math.min(t.dur, 30); t.start = Math.max(0, Math.min(t.start, 30 - t.dur));
+    toast('⚠️ YouTube indisponible pour ce titre (' + why + ') : extrait de secours');
+    const ph = H.phase; loadAudio(t); sync();
+    if (ph === 'playing' || ph === 'revealed') {
+      const a = H.audio, from = (ph === 'revealed' && OPTS.fullReveal !== false) ? 0 : t.start;
+      const go = () => { try { a.currentTime = from; } catch (e) {} a.play().catch(() => {}); };
+      if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, {once: true});
+    }
+  } else { toast('🎬 Vidéo YouTube inutilisable (' + why + ') : choisis une autre version'); try { stopListAudio(); stopTrackAudio(); } catch (e) {} }
+}
 function loadTrack(i) {
   stopAudio(); clearInterval(H.cdTimer);
   Object.values(H.players).forEach(p => { if (p.lockWhy === 'err') p.lockUntil = 0; });
   H.idx = i; H.queue = []; H.banned = new Set(); H.winner = null; H.gain = 0; H.part = '';
-  if (i >= H.tracks.length) { H.phase = 'finished'; H.podiumDone = false; setTimeout(SFX.fan, 2600); }
-  else { H.audio.src = H.tracks[i].url; H.phase = 'ready'; }
+  if (i >= H.tracks.length) { H.phase = 'finished'; showYT(false); H.podiumDone = false; setTimeout(SFX.fan, 2600); }
+  else { loadAudio(H.tracks[i]); H.phase = 'ready'; }
   sync();
 }
 function startCountdown() {
@@ -1657,6 +1879,7 @@ setInterval(() => {
   const e = Math.max(0, H.audio.currentTime - t.start);
   if (H.phase === 'playing' && e >= t.dur) { timeUp(); return; }
   const pr = $('#prog');
+  if (H.audio === YTA) ytBoxPhase();
   /* fondus: entrée 0,4 s, sortie 1,2 s (fin d'extrait ou fin de révélation) */
   let vol = 1;
   if (H.phase === 'playing' || H.phase === 'revealed') {
