@@ -161,10 +161,10 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 .bkp{margin-top:26px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.28);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:700}.bkp span{flex:1 1 260px;opacity:.85;font-weight:600;font-size:14px}
 @media (max-height:820px){.big{font-size:clamp(34px,min(9vw,9.5vh),120px)}.buzzav{width:clamp(90px,17vh,200px);height:clamp(90px,17vh,200px);padding:8px}.stage{gap:12px;padding:16px 22px}.stage .btn{padding-top:11px;padding-bottom:11px}}
 .tags.dense{gap:6px}.tags.dense .tag{font-size:15px;padding:5px 12px 5px 6px}.tags.dense .tag .tav{width:30px;height:30px}
-#ytBox{position:fixed;left:14px;bottom:14px;width:320px;height:200px;z-index:60;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#ytBox{position:fixed;left:10px;bottom:10px;width:200px;height:200px;opacity:.9;z-index:60;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #ytBox.rev{width:min(480px,42vw);height:max(200px,calc(min(480px,42vw)*.5625))}
 #ytBox iframe,#ytPlayer{width:100%;height:100%;border:0;display:block}
-#ytCover{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#3b1d8a,#7b3ff2);display:flex;align-items:center;justify-content:center;font-size:54px}
+#ytCover{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#3b1d8a,#7b3ff2);display:flex;align-items:center;justify-content:center;font-size:64px}
 .itemmore{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px 46px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.06)}
 .ytline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.06);font-weight:700;font-size:14px}.ytline .st{flex:1 1 220px}
 .ytrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(0,0,0,.06);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
@@ -1403,7 +1403,7 @@ const YTA = {
     }, 150);
   }
 };
-function showYT(on, cover) { const b = $('#ytBox'); if (!b) return; YTA._keep = on; b.classList.toggle('hidden', !on); $('#ytCover').classList.toggle('hidden', !cover); if (!cover || !on) b.classList.remove('rev'); }
+function showYT(on) { const b = $('#ytBox'); if (!b) return; YTA._keep = on; b.classList.toggle('hidden', !on); $('#ytCover').classList.remove('hidden'); b.classList.remove('rev'); }
 function ytUse(owner, cover) { YTA.owner = owner; showYT(true, cover); }
 function parseYT(str) { str = (str || '').trim(); const m = str.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) || str.match(/^([A-Za-z0-9_-]{11})$/); return m ? m[1] : null; }
 const isoDur = s => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || ''); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
@@ -1636,7 +1636,7 @@ function loadAudio(t) {
   if (H.audio !== a) { try { H.audio.pause(); } catch (e) {} H.audio = a; }
   if (yt) { ytUse('game', true); a.src = t.yt; } else { if (YTA.owner === 'game') showYT(false); H.mp3.src = t.url; }
 }
-function ytBoxPhase() { const rev = H.phase === 'revealed'; $('#ytBox').classList.toggle('rev', rev); $('#ytCover').classList.toggle('hidden', rev); }
+function ytBoxPhase() {}
 function ytFail(code) {
   const why = {2: 'lien invalide', 5: 'erreur du lecteur', 100: 'vidéo introuvable', 101: 'lecture interdite hors YouTube', 150: 'lecture interdite hors YouTube'}[code] || (code ? 'erreur ' + code : 'YouTube injoignable');
   if (YTA.owner === 'game' && H.active) {
