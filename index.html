@@ -165,6 +165,8 @@ svg.av{width:100%;height:100%;display:block;overflow:visible}
 #ytBox.rev{width:min(480px,42vw);height:max(200px,calc(min(480px,42vw)*.5625))}
 #ytBox iframe,#ytPlayer{width:100%;height:100%;border:0;display:block}
 #ytCover{position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#3b1d8a,#7b3ff2);display:flex;align-items:center;justify-content:center;font-size:54px}
+.itemmore{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px 46px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.06)}
+.ytline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.06);font-weight:700;font-size:14px}.ytline .st{flex:1 1 220px}
 .ytrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(0,0,0,.06);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
 .ytrow .st{flex:1 1 200px}
 .ytl{max-height:220px;overflow:auto;margin:10px 0;font-weight:600;font-size:14px}.ytl div{padding:4px 0;border-bottom:1px solid rgba(0,0,0,.08)}
@@ -403,7 +405,8 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
           <input id="q" placeholder="Titre ou artiste (ex : Angèle Balance ton quoi)" autocomplete="off">
           <button class="btn" type="submit">Chercher</button>
         </form>
-        <div id="results"><p class="mut" style="font-weight:700">Tape un titre ou un artiste. Chaque musique est disponible en extrait de 30 secondes, dans lequel tu choisis ton passage.</p></div>
+        <div class="ytline" id="ytLine"></div>
+        <div id="results"><p class="mut" style="font-weight:700">Tape un titre ou un artiste, puis clique sur « ＋ Ajouter ».</p></div>
       </div>
       <div class="card" id="sugCard">
         <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">💡 Suggestions pour toi <span class="grow"></span><button class="btn white sm" id="sugRefresh">🔄 Autres idées</button></h3>
@@ -416,7 +419,6 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
         <div class="row" style="margin-bottom:12px;flex-wrap:wrap">
           <button class="btn blue sm" id="pdfBtn">📄 Télécharger le PDF</button>
           <button class="btn white sm" id="shuffleBtn">🔀 Mélanger</button>
-          <button class="btn white sm" id="ytAllBtn">🎬 Morceaux entiers (YouTube)</button>
           <button class="btn white sm" id="clearBtn">🗑 Vider</button>
           <span class="vcount" id="eVerif"></span>
         </div>
@@ -444,7 +446,7 @@ body.moodme{background:#26b24b!important}body.moodko{background:#e21b3c!importan
 <!-- ============ MODALES ============ -->
 <div id="mTrack" class="modal hidden"><div class="box">
   <div class="mrow"><img id="tArt" alt=""><div><input id="tTitle" placeholder="Titre"><input id="tArtist" placeholder="Artiste"></div></div>
-  <div class="ytrow" id="tYT"></div>
+  <details class="yth" id="tYTd"><summary><b>🎬 Vidéo YouTube de ce titre</b> <span class="mut" style="font-weight:600">(avancé)</span></summary><div class="ytrow" id="tYT"></div></details>
   <div class="seg" id="tMode"><button data-m="auto" class="on">✨ Extrait proposé</button><button data-m="custom">✂️ Personnalisé</button></div>
   <div id="tAuto"><div class="presets" id="tPresets"></div><p class="note" id="tNote" style="margin-top:8px">Clique sur une proposition : elle se joue tout de suite. Les extraits durent 30 s au maximum (ce que fournit le service de musique).</p></div>
   <div id="tCustom" class="hidden" style="display:flex;flex-direction:column;gap:14px">
@@ -651,24 +653,27 @@ let OPTS = {...OPTS_DEF, ...lsGet('bb_opts', {})};
 const saveOpts = () => lsSet('bb_opts', OPTS);
 const seg = (name, list) => `<div class="seg">${list.map(([v, l]) => `<button data-o="${name}" data-v="${v}" class="${String(OPTS[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const tog = (name, label, help) => `<div class="tog"><div>${label}${help ? `<br><small class="mut">${help}</small>` : ''}</div><button data-t="${name}" class="${OPTS[name] ? 'on' : ''}"></button></div>`;
+let optAdv = false;
 function renderOpts() {
   $('#optsBody').innerHTML = `
     <div class="opt"><label>🎨 Thème</label><div class="seg">${Object.entries(THEMES).map(([k, t]) => `<button data-o="theme" data-v="${k}" class="${OPTS.theme === k ? 'on' : ''}">${t.i} ${t.n}</button>`).join('')}</div></div>
-    <div class="opt"><label>⚡ Bonus de rapidité</label>${seg('bonus', [[0, 'Aucun'], [.5, 'Léger (+0,5 max)'], [1, 'Fort (+1 max)']])}</div>
-    <div class="opt"><label>🎯 Barème</label>${seg('scoring', [['simple', '1 point'], ['split', 'Titre ½ + Artiste ½']])}</div>
-    <div class="opt"><label>❌ Pénalité en cas d'erreur</label>${seg('penalty', [[0, 'Aucune'], [.5, '−0,5'], [1, '−1']])}</div>
     <div class="opt"><label>👥 Équipes</label>${seg('teams', [[0, 'Sans équipe'], [2, '2'], [3, '3'], [4, '4']])}
       ${OPTS.teams >= 2 ? `<small>Répartition</small>${seg('teamAssign', [['auto', 'Automatique'], ['choice', 'Choisie par les élèves']])}<small>Score d'une équipe</small>${seg('teamScore', [['sum', 'Somme des points'], ['avg', 'Moyenne par joueur']])}` : ''}</div>
+    <div class="opt"><label>⚡ Bonus de rapidité</label>${seg('bonus', [[0, 'Aucun'], [.5, 'Léger (+0,5 max)'], [1, 'Fort (+1 max)']])}</div>
+    ${tog('countdown', '⏳ Compte à rebours 3-2-1', 'Avant chaque extrait')}
+    ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
+    ${tog('yt', '🎬 Morceaux entiers YouTube (quand ils existent)', 'Sinon : extrait de 30 s habituel')}
+    <details class="yth" ${optAdv ? 'open' : ''} ontoggle="optAdv = this.open"><summary><b>⚙ Plus d'options</b> <span class="mut" style="font-weight:600">(barème, pénalités, anti-spam, indice, sons…)</span></summary><div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+    <div class="opt"><label>🎯 Barème</label>${seg('scoring', [['simple', '1 point'], ['split', 'Titre ½ + Artiste ½']])}</div>
+    <div class="opt"><label>❌ Pénalité en cas d'erreur</label>${seg('penalty', [[0, 'Aucune'], [.5, '−0,5'], [1, '−1']])}</div>
     ${tog('lastBonus', '⭐ Dernier morceau en bonus ×2', 'En plus des morceaux bonus que tu choisis dans la playlist')}
     <div class="opt"><label>🛡 Anti-spam : après une erreur, l'élève est bloqué</label>${seg('lock', [['track', 'Tout le morceau'], [5, '5 s'], [10, '10 s']])}</div>
     ${tog('flood', '🚫 Bloquer les buzz en rafale', 'Un élève qui martèle le bouton est mis en pause 10 s')}
-    ${tog('countdown', '⏳ Compte à rebours 3-2-1', 'Avant chaque extrait')}
-    ${tog('shuffle', '🔀 Ordre aléatoire', 'Mélange les morceaux au lancement')}
     ${tog('autoReveal', '🎬 Révéler automatiquement', 'Quand le temps est écoulé')}
     ${tog('fullReveal', '🎵 Révélation : morceau du début à la fin', 'Relance la musique à 0 s jusqu\'à la fin de l\'aperçu (30 s max)')}
-    ${tog('yt', '🎬 Morceaux entiers YouTube (quand ils existent)', 'Sinon : extrait de 30 s habituel')}
     ${tog('hint', '🔤 Indice : lettres du titre', 'Affiche _ _ _ _ pendant l\'extrait')}
-    ${tog('sound', '🔊 Sons du jeu', 'Buzz, bonne réponse, fanfare…')}`;
+    ${tog('sound', '🔊 Sons du jeu', 'Buzz, bonne réponse, fanfare…')}
+    </div></details>`;
 }
 $('#optsBody').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -872,12 +877,14 @@ $('#lGrid').addEventListener('click', async e => {
 });
 
 /* ============ ÉDITEUR DE PLAYLIST ============ */
-const E = {pl: null, dirty: false};
+const E = {pl: null, dirty: false, more: -1};
+const YT_NEW = new WeakSet(), YT_TRIED = new WeakSet(); let ytAutoBusy = false;
+function addTrack(t) { E.pl.tracks.push(t); YT_NEW.add(t); return t; }
 function openEditor(pl) {
   E.pl = pl; E.dirty = !pl.id;
   show('vEdit');
   $('#eName').value = pl.name;
-  $('#results').innerHTML = '<p class="mut" style="font-weight:700">Tape un titre ou un artiste. Chaque musique est disponible en extrait de 30 secondes, dans lequel tu choisis ton passage.</p>';
+  $('#results').innerHTML = '<p class="mut" style="font-weight:700">Tape un titre ou un artiste, puis clique sur « ＋ Ajouter ».</p>';
   $('#q').value = '';
   SG.token++; clearTimeout(SG.timer); SG.sig = null; SG.items = []; SG.rot = 0; SG.shown.clear(); SG.state = 'idle';
   renderEditor();
@@ -892,11 +899,11 @@ function renderEditor() {
   $('#eVerif').textContent = pl.tracks.length ? '✓ ' + nv + '/' + pl.tracks.length + ' vérifiés' : '';
   $('#eTracks').innerHTML = pl.tracks.length ? pl.tracks.map((t, i) => `<div class="item ${t.v ? 'vok' : ''}"><span class="num">${i + 1}</span><img src="${esc(t.art)}" alt="">
     <div class="t"><b>${esc(t.title)}${t.b > 1 ? `<span class="bbadge">⭐ ×${t.b}</span>` : ''}${t.yt ? '<span class="bbadge" style="background:#e62117;color:#fff">🎬 entier</span>' : ''}</b><span class="mut">${esc(t.artist)} · ${fmtT(t.start)} → ${fmtT(t.start + t.dur)}</span></div>
-    <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn sm star ${t.b > 1 ? 'on' : ''}" data-b="${i}" title="Morceau bonus : cliquer pour ×2, ×3 ou retirer">${t.b > 1 ? '⭐×' + t.b : '⭐'}</button><button class="btn white sm" data-edit="${i}" title="Changer l'extrait">✂️</button>
-    <button class="btn white sm" data-up="${i}">↑</button><button class="btn white sm" data-down="${i}">↓</button><button class="btn red sm" data-del="${i}">✕</button></div></div>`).join('')
+    <div class="acts w"><button class="btn white sm" data-play="${i}" title="Écouter l'extrait">${LP.idx === i ? '⏸' : '▶'}</button><button class="btn sm tick ${t.v ? 'on' : ''}" data-v="${i}" title="Marquer comme vérifié">✓</button><button class="btn white sm ${E.more === i ? 'on' : ''}" data-more="${i}" title="Plus d'actions">⋯</button><button class="btn red sm" data-del="${i}" title="Retirer">✕</button></div></div>${E.more === i ? `<div class="itemmore"><button class="btn sm star ${t.b > 1 ? 'on' : ''}" data-b="${i}" title="Morceau bonus : cliquer pour ×2, ×3 ou retirer">${t.b > 1 ? '⭐ Bonus ×' + t.b : '⭐ Bonus'}</button><button class="btn white sm" data-edit="${i}">✂️ Changer l'extrait</button><button class="btn white sm" data-up="${i}">↑ Monter</button><button class="btn white sm" data-down="${i}">↓ Descendre</button></div>` : ''}`).join('')
     : '<p class="mut" style="font-weight:700">Aucun morceau pour le moment. Cherche une musique à gauche 👈</p>';
   $('#eState').textContent = E.dirty ? '● Modifications non enregistrées' : '✓ Enregistré';
-  scheduleSuggestions();
+  $('#sugCard').classList.toggle('hidden', !pl.tracks.length);
+  renderYTLine(); scheduleSuggestions(); ytAuto();
 }
 const markDirty = () => { E.dirty = true; $('#eState').textContent = '● Modifications non enregistrées'; };
 $('#eName').addEventListener('input', e => { E.pl.name = e.target.value; markDirty(); });
@@ -905,14 +912,15 @@ $('#eGrads').addEventListener('click', e => { const b = e.target.closest('[data-
 $('#eTracks').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset, tr = E.pl.tracks;
-  const swap = (i, j) => { if (j < 0 || j >= tr.length) return; stopListAudio(); [tr[i], tr[j]] = [tr[j], tr[i]]; markDirty(); renderEditor(); };
+  const swap = (i, j) => { if (j < 0 || j >= tr.length) return; stopListAudio(); [tr[i], tr[j]] = [tr[j], tr[i]]; E.more = j; markDirty(); renderEditor(); };
   if (d.up !== undefined) swap(+d.up, +d.up - 1);
   else if (d.down !== undefined) swap(+d.down, +d.down + 1);
   else if (d.play !== undefined) playListTrack(+d.play);
   else if (d.v !== undefined) { tr[+d.v].v = !tr[+d.v].v; markDirty(); renderEditor(); }
   else if (d.b !== undefined) { const t = tr[+d.b]; t.b = t.b > 1 ? (t.b >= 3 ? 1 : t.b + 1) : 2; markDirty(); renderEditor(); }
+  else if (d.more !== undefined) { E.more = E.more === +d.more ? -1 : +d.more; renderEditor(); }
   else if (d.edit !== undefined) { stopListAudio(); openTrackModal(tr[+d.edit], +d.edit); }
-  else if (d.del !== undefined) { stopListAudio(); tr.splice(+d.del, 1); markDirty(); renderEditor(); }
+  else if (d.del !== undefined) { stopListAudio(); E.more = -1; tr.splice(+d.del, 1); markDirty(); renderEditor(); }
 });
 /* écouter l'extrait d'un morceau de la liste (pour vérifier titre et musique) */
 const LP = {a: new Audio(), idx: -1, timer: null}; LP.mp3 = LP.a;
@@ -930,9 +938,33 @@ function playListTrack(i) {
 }
 /* --- fenêtre « Morceaux entiers (YouTube) » --- */
 function openYT() { $('#ykKey').value = ytKey(); $('#ykList').innerHTML = ''; openModal('#mYT'); }
-$('#ytAllBtn').onclick = openYT;
-$('#ykClose').onclick = () => closeModal('#mYT');
-$('#ykSave').onclick = () => { lsSet('bb_ytkey', $('#ykKey').value.trim()); toast('Clé enregistrée ✅'); };
+function renderYTLine() {
+  const el = $('#ytLine'); if (!el || !E.pl) return;
+  const on = OPTS.yt !== false, key = !!ytKey(), miss = E.pl.tracks.filter(t => !t.yt).length;
+  el.innerHTML = !on ? '<span class="st">🎬 Morceaux entiers (YouTube) : désactivé</span><button class="btn white sm" data-yl="on">Activer</button>'
+    : !key ? '<span class="st">🎬 <b>Morceaux entiers</b> : il manque ta clé YouTube (à entrer une seule fois).</span><button class="btn blue sm" data-yl="key">Ajouter ma clé</button><button class="btn white sm" data-yl="off">Non merci</button>'
+    : `<span class="st">🎬 <b>Morceaux entiers activés</b> : chaque musique ajoutée est cherchée toute seule${ytAutoBusy ? ' ⏳' : ''}.</span>${miss && E.pl.tracks.length ? `<button class="btn white sm" data-yl="fill">Compléter ${miss} titre${miss > 1 ? 's' : ''}</button>` : ''}<button class="btn white sm" data-yl="off">Désactiver</button>`;
+}
+$('#ytLine').addEventListener('click', e => {
+  const b = e.target.closest('[data-yl]'); if (!b) return; const k = b.dataset.yl;
+  if (k === 'on') { OPTS.yt = true; saveOpts(); renderYTLine(); ytAuto(); }
+  else if (k === 'off') { OPTS.yt = false; saveOpts(); renderYTLine(); }
+  else if (k === 'key') openYT();
+  else if (k === 'fill') { openYT(); $('#ykRun').click(); }
+});
+/* recherche automatique de la version entière pour chaque musique qu'on vient d'ajouter */
+async function ytAuto() {
+  if (ytAutoBusy || OPTS.yt === false || !ytKey() || !E.pl) return;
+  const t = E.pl.tracks.find(x => !x.yt && YT_NEW.has(x) && !YT_TRIED.has(x)); if (!t) return;
+  ytAutoBusy = true; YT_TRIED.add(t); renderYTLine();
+  try {
+    const c = (await ytSearch(t.title, t.artist))[0];
+    if (c && E.pl && E.pl.tracks.includes(t) && !t.yt) { t.yt = c.id; t.ytt = c.title; placeInFull(t, c.dur); markDirty(); toast('🎬 Version entière trouvée : ' + t.title); }
+  } catch (err) { if (err.code === 403) toast('YouTube : quota du jour atteint ou clé non valide'); }
+  ytAutoBusy = false; renderEditor();
+}
+$('#ykClose').onclick = () => { closeModal('#mYT'); renderYTLine(); };
+$('#ykSave').onclick = () => { lsSet('bb_ytkey', $('#ykKey').value.trim()); toast('Clé enregistrée ✅'); renderYTLine(); };
 let ykBusy = false;
 $('#ykRun').onclick = async () => {
   if (ykBusy) return; lsSet('bb_ytkey', $('#ykKey').value.trim());
@@ -1063,14 +1095,14 @@ $('#searchForm').addEventListener('submit', async e => {
     RES = (d.results || []).filter(r => r.previewUrl).map(r => ({tid: r.trackId, title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || '').replace('100x100', '300x300'), url: r.previewUrl, aid: r.artistId, g: r.primaryGenreName, y: yearOf(r.releaseDate)}));
     if (!RES.length) { box.innerHTML = '<p class="mut" style="font-weight:700">Aucun résultat. Essaie un autre titre ou ajoute le nom de l\'artiste.</p>'; return; }
     box.innerHTML = RES.map((r, i) => `<div class="item"><img src="${esc(r.art)}" alt=""><div class="t"><b>${esc(r.title)}</b><span class="mut">${esc(r.artist)}</span></div>
-      <div class="acts"><button class="btn white sm" data-pv="${i}" title="Écouter">▶</button><button class="btn green sm" data-quick="${i}" title="Ajouter tout de suite avec l'extrait proposé (10 s)">＋ Rapide</button><button class="btn sm" data-pick="${i}" title="Choisir l'extrait">✂️ Extrait</button></div></div>`).join('');
+      <div class="acts"><button class="btn white sm" data-pv="${i}" title="Écouter">▶</button><button class="btn green sm" data-quick="${i}" title="Ajouter tout de suite (extrait de 10 s, modifiable ensuite)">＋ Ajouter</button><button class="btn white sm" data-pick="${i}" title="Choisir moi-même l'extrait">✂️</button></div></div>`).join('');
   } catch (err) { box.innerHTML = '<p class="mut" style="font-weight:700">Impossible de joindre le service de recherche. Vérifie ta connexion et réessaie.</p>'; }
 });
 $('#results').addEventListener('click', e => {
   const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]'), qk = e.target.closest('[data-quick]');
   if (qk) {
     const r = RES[+qk.dataset.quick];
-    E.pl.tracks.push({...r, start: 0, dur: 10, v: false}); markDirty(); renderEditor(); toast('Ajouté : ' + r.title);
+    addTrack({...r, start: 0, dur: 10, v: false}); markDirty(); renderEditor(); toast('Ajouté : ' + r.title);
   } else if (pv) {
     const i = +pv.dataset.pv;
     if (pvIdx === i && !PV.paused) { PV.pause(); pv.textContent = '▶'; pvIdx = -1; return; }
@@ -1177,7 +1209,7 @@ $('#sugList').addEventListener('click', e => {
   } else if (q) {
     const i = +q.dataset.sq, r = SG.items[i]; if (!r) return;
     PV.pause(); spvBtn = null;
-    E.pl.tracks.push({tid: r.tid, title: r.title, artist: r.artist, art: r.art, url: r.url, aid: r.aid, g: r.g, y: r.y, start: 0, dur: 10, v: false});
+    addTrack({tid: r.tid, title: r.title, artist: r.artist, art: r.art, url: r.url, aid: r.aid, g: r.g, y: r.y, start: 0, dur: 10, v: false});
     SG.items.splice(i, 1); markDirty(); renderEditor(); renderSuggestions(); toast('Ajouté : ' + r.title);
   } else if (p) {
     const r = SG.items[+p.dataset.sp]; if (!r) return;
@@ -1294,7 +1326,7 @@ $('#tCancel').onclick = () => { stopTrackAudio(); closeModal('#mTrack'); };
 $('#tAdd').onclick = () => {
   stopTrackAudio();
   const t = {tid: M.track.tid, aid: M.track.aid, g: M.track.g, y: M.track.y, title: $('#tTitle').value.trim() || M.track.title, artist: $('#tArtist').value.trim() || M.track.artist, art: M.track.art, url: M.track.url, yt: M.track.yt || undefined, ytt: M.track.yt ? M.track.ytt : undefined, ytd: M.track.yt ? M.track.ytd : undefined, start: +$('#tStart').value, dur: +$('#tDur').value, v: M.editIdx !== null ? !!M.track.v : false, b: M.editIdx !== null ? (M.track.b || 1) : 1};
-  if (M.editIdx === null) E.pl.tracks.push(t); else E.pl.tracks[M.editIdx] = t;
+  if (M.editIdx === null) addTrack(t); else E.pl.tracks[M.editIdx] = t;
   closeModal('#mTrack'); markDirty();
   if (M.editIdx === null) SG.items = SG.items.filter(c => String(c.tid) !== String(t.tid));
   renderEditor(); renderSuggestions();
